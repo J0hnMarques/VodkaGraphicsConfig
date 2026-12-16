@@ -209,6 +209,16 @@ async fn install_app_update(
 
 // ========== Existing hardware monitoring ==========
 
+use wmi::{COMLibrary, WMIConnection};
+
+#[derive(Deserialize, Debug)]
+struct Win32_VideoController {
+    #[serde(rename = "Name")]
+    name: Option<String>,
+    #[serde(rename = "AdapterRAM")]
+    adapter_ram: Option<u64>,
+}
+
 #[tauri::command]
 async fn get_hardware_info() -> Result<HardwareInfo, String> {
   let mut sys = System::new_with_specifics(
@@ -230,13 +240,27 @@ async fn get_hardware_info() -> Result<HardwareInfo, String> {
   let ram_used = sys.used_memory() / 1024 / 1024;
   let ram_free = ram_total.saturating_sub(ram_used);
 
+  // Get GPU info via WMI
+  let mut gpu_name = "Unknown GPU".to_string();
+  let mut vram_total = 0u64;
+
+  if let Ok(com_lib) = COMLibrary::new() {
+      if let Ok(wmi_con) = WMIConnection::new(com_lib.into()) {
+          let results: Vec<Win32_VideoController> = wmi_con.query().unwrap_or_default();
+          if let Some(gpu) = results.first() {
+              gpu_name = gpu.name.clone().unwrap_or_else(|| "Unknown GPU".to_string());
+              vram_total = gpu.adapter_ram.unwrap_or(0) / 1024 / 1024; // MB
+          }
+      }
+  }
+
   Ok(HardwareInfo {
-    gpu_name: "GPU (detectar via nvidia-smi/wmic)".to_string(),
-    gpu_memory_total: 0u64,
-    gpu_memory_free: 0u64,
-    gpu_memory_used: 0u64,
+    gpu_name,
+    gpu_memory_total: vram_total,
+    gpu_memory_free: 0,
+    gpu_memory_used: 0,
     gpu_utilization: 0.0f32,
-    gpu_temperature: 0u32,
+    gpu_temperature: 0,
     cpu_name,
     cpu_utilization: cpu_usage as f32,
     cpu_temperature: 0,
@@ -245,7 +269,7 @@ async fn get_hardware_info() -> Result<HardwareInfo, String> {
     ram_total: ram_total as u64,
     ram_free: ram_free as u64,
     ram_used: ram_used as u64,
-    vram_total: 0,
+    vram_total,
     vram_free: 0,
     vram_used: 0,
     last_update: Local::now().into(),

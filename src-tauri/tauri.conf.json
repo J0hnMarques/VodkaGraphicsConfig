@@ -1,6 +1,6 @@
 {
   "productName": "VODKA Graphics Control",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "com.vodka.graphics-control",
   "build": {
     "beforeDevCommand": "npm run dev",
