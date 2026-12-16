@@ -16,7 +16,7 @@ export interface ThemePreset {
 }
 
 export const THEME_PRESETS: ThemePreset[] = [
-  { id: 'ember', label: 'Ember', scheme: 'dark', swatch: ['#0c0b0a', '#1c1917', '#f97316'] },
+  { id: 'ember', label: 'Blossom', scheme: 'dark', swatch: ['#0b0712', '#1a1226', '#d946ef'] },
   { id: 'obsidian', label: 'Obsidian', scheme: 'dark', swatch: ['#0c0c0c', '#181818', '#f5f5f5'] },
   { id: 'paper', label: 'Paper', scheme: 'light', swatch: ['#f7f6f3', '#efede8', '#141413'] },
   { id: 'zinc', label: 'Zinc', scheme: 'dark', swatch: ['#18181b', '#27272c', '#f4f4f6'] },

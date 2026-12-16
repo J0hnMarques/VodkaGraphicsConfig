@@ -32,36 +32,43 @@
 :root,
 :root[data-theme="ember"] {
   color-scheme: dark;
-  --bg: #0c0b0a;
-  --bg-elevated: #141210;
-  --surface: #1c1917;
-  --surface-hover: #26221f;
-  --border: #2a2522;
-  --border-strong: #433b35;
-  --fg: #f5f2ee;
-  --fg-muted: #a89f96;
-  --fg-subtle: #736a62;
-  --accent: #f97316;
-  --accent-fg: #140900;
+  --bg: #0b0712;
+  --bg-elevated: #120c1b;
+  --surface: #1a1226;
+  --surface-hover: #251a36;
+  --border: #2c213b;
+  --border-strong: #4a3560;
+  --fg: #f7f2fc;
+  --fg-muted: #b3a5c4;
+  --fg-subtle: #7f7292;
+  --accent: #d946ef;
+  --accent-fg: #ffffff;
   --ok: #4ade80;
   --warn: #fbbf24;
-  --danger: #f87171;
+  --danger: #fb7185;
+
+  /* Gradiente rosa → roxo (paleta padrão do app) */
+  --accent-gradient: linear-gradient(135deg, #ff5fa2 0%, #d946ef 48%, #7c3aed 100%);
+  --accent-gradient-hi: linear-gradient(135deg, #ff7ab5 0%, #e879f9 48%, #9d6bff 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgb(255 95 162 / 18%) 0%, rgb(124 58 237 / 18%) 100%);
+  --page-glow: radial-gradient(900px 520px at 88% -8%, rgb(124 58 237 / 16%), transparent 62%),
+    radial-gradient(720px 420px at 0% 0%, rgb(255 95 162 / 10%), transparent 58%);
 
   /* Channel equivalents for Tailwind utilities (rgb(var(--vk-*)) / alpha) */
-  --vk-black: 12 11 10;
-  --vk-dark: 20 18 16;
-  --vk-darker: 12 11 10;
-  --vk-card: 28 25 23;
-  --vk-orange: 249 115 22;
-  --vk-orange-light: 250 137 59;
-  --vk-orange-dark: 249 115 22;
-  --vk-accent-fg: 20 9 0;
-  --vk-borders: 42 37 34;
-  --vk-text: 245 242 238;
-  --vk-muted: 168 159 150;
+  --vk-black: 11 7 18;
+  --vk-dark: 18 12 27;
+  --vk-darker: 11 7 18;
+  --vk-card: 26 18 38;
+  --vk-orange: 217 70 239;
+  --vk-orange-light: 255 95 162;
+  --vk-orange-dark: 124 58 237;
+  --vk-accent-fg: 255 255 255;
+  --vk-borders: 44 33 59;
+  --vk-text: 247 242 252;
+  --vk-muted: 179 165 196;
   --vk-ok: 74 222 128;
   --vk-warn: 251 191 36;
-  --vk-danger: 248 113 113;
+  --vk-danger: 251 113 133;
 }
 
 :root[data-theme="obsidian"] {
@@ -254,6 +261,10 @@
   --line: color-mix(in srgb, var(--fg) 9%, transparent);
   --accent-hi: color-mix(in srgb, var(--accent) 84%, #ffffff);
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent) 100%);
+  --accent-gradient-hi: linear-gradient(135deg, var(--accent-hi) 0%, var(--accent-hi) 100%);
+  --accent-gradient-soft: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-soft) 100%);
+  --page-glow: none;
 }
 
 /* ----------------------------------------------------------------------------
@@ -473,14 +484,18 @@ input[type='radio'] {
     line-height: 0.86;
     letter-spacing: -0.02em;
     text-transform: uppercase;
-    color: var(--fg);
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
   }
 
   .wordmark-by {
     align-self: flex-start;
     padding: 2px 7px 2px 6px;
     border-radius: 4px;
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
     font-size: 10.5px;
     font-weight: 800;
@@ -525,7 +540,7 @@ input[type='radio'] {
   }
 
   .nav-item[aria-selected='true'] {
-    background: var(--raise);
+    background: var(--accent-gradient-soft), var(--raise);
     color: var(--fg);
     font-weight: 650;
   }
@@ -611,7 +626,7 @@ input[type='radio'] {
   }
 
   .rail-card.has-update {
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
     font-weight: 750;
   }
@@ -631,7 +646,7 @@ input[type='radio'] {
     min-width: 0;
     height: 100%;
     overflow: hidden;
-    background: var(--page);
+    background: var(--page-glow), var(--page);
     border-start-start-radius: var(--radius-md);
   }
 
@@ -792,14 +807,14 @@ input[type='radio'] {
   }
 
   .btn-primary {
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
     font-weight: 700;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: var(--accent-hi);
-    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 28%, transparent);
+    background: var(--accent-gradient-hi);
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 32%, transparent);
   }
 
   .btn-danger {
@@ -813,14 +828,14 @@ input[type='radio'] {
   }
 
   .btn.primary {
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
     font-weight: 700;
   }
 
   .btn.primary:hover:not(:disabled) {
-    background: var(--accent-hi);
-    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 28%, transparent);
+    background: var(--accent-gradient-hi);
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 32%, transparent);
   }
 
   .btn.ghost {
@@ -955,7 +970,7 @@ input[type='radio'] {
 
   .seg-btn[aria-checked='true'],
   .seg-btn[aria-selected='true'] {
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
   }
 
@@ -1479,7 +1494,7 @@ input[type='radio'] {
   }
 
   .gradient-orange {
-    background: var(--accent);
+    background: var(--accent-gradient);
   }
 
   .text-gradient {
@@ -1541,7 +1556,7 @@ input[type='radio'] {
   }
 
   .rail-update-btn.has-update {
-    background: var(--accent);
+    background: var(--accent-gradient);
     color: var(--accent-fg);
     font-weight: 750;
   }
