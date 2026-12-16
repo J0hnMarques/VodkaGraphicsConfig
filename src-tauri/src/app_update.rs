@@ -724,6 +724,17 @@ mod tests {
     }
 
     #[test]
+    fn net_probe_release_assets() {
+        match check(Some(DEFAULT_REPO.to_string()), None) {
+            Ok(info) => println!(
+                "APP CHECK OK: current={} latest={} available={} asset={:?} size={:?}",
+                info.current_version, info.latest_version, info.update_available, info.asset_name, info.asset_size
+            ),
+            Err(error) => println!("APP CHECK ERR: {error:#}"),
+        }
+    }
+
+    #[test]
     fn rejects_invalid_executables() {
         assert!(validate_exe(b"MZshort").is_err());
         assert!(validate_exe(&vec![0u8; MIN_APP_EXE]).is_err());

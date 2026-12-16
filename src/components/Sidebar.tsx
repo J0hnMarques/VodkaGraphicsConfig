@@ -20,6 +20,7 @@ const panels: { key: string; label: string; icon: IconName }[] = [
   { key: 'graphics', label: 'Gráficos', icon: 'palette' },
   { key: 'performance', label: 'Desempenho', icon: 'settings' },
   { key: 'environment', label: 'Ambiente', icon: 'console' },
+  { key: 'mypc', label: 'Meu PC', icon: 'cpu' },
   { key: 'tools', label: 'Ferramentas', icon: 'runtimes' },
 ];
 

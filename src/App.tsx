@@ -6,6 +6,7 @@ import { PerformancePanel } from '@components/PerformancePanel';
 import { EnvironmentPanel } from '@components/EnvironmentPanel';
 import { LaunchPanel } from '@components/LaunchPanel';
 import { ToolsPanel } from '@components/ToolsPanel';
+import { MyPCPanel } from '@components/MyPCPanel';
 import { SetupScreen } from '@components/SetupScreen';
 import { Icon } from '@components/Icon';
 import { UpdateBanners, UpdateOverlay } from '@components/UpdateCenter';
@@ -15,7 +16,7 @@ import { useUpdater } from '@hooks/useUpdater';
 import { applyTheme, watchSystemTheme } from '@utils/theme';
 import type { VodkaConfig } from '@types/config';
 
-type PanelKey = 'overview' | 'launch' | 'graphics' | 'performance' | 'environment' | 'tools';
+type PanelKey = 'overview' | 'launch' | 'graphics' | 'performance' | 'environment' | 'tools' | 'mypc';
 
 const App: React.FC = () => {
   const [activePanel, setActivePanel] = useState<PanelKey>('overview');
@@ -224,6 +225,9 @@ const App: React.FC = () => {
                         if (path) await loadConfig(path);
                       }}
                     />
+                  )}
+                  {activePanel === 'mypc' && (
+                    <MyPCPanel config={config} />
                   )}
                 </div>
               )}
