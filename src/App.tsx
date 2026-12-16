@@ -8,8 +8,10 @@ import { LaunchPanel } from '@components/LaunchPanel';
 import { ToolsPanel } from '@components/ToolsPanel';
 import { SetupScreen } from '@components/SetupScreen';
 import { Icon } from '@components/Icon';
+import { UpdateBanners, UpdateOverlay } from '@components/UpdateCenter';
 import { ConfigService } from '@services/ConfigService';
 import { SettingsService } from '@services/SettingsService';
+import { useUpdater } from '@hooks/useUpdater';
 import { applyTheme, watchSystemTheme } from '@utils/theme';
 import type { VodkaConfig } from '@types/config';
 
@@ -28,6 +30,8 @@ const App: React.FC = () => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   }, []);
+
+  const updater = useUpdater(showToast);
 
   // Tema: aplica o preset salvo e reage a mudanças feitas nas preferências/sistema.
   useEffect(() => {
@@ -155,11 +159,19 @@ const App: React.FC = () => {
           activePanel={activePanel}
           onPanelChange={(panel) => setActivePanel(panel as PanelKey)}
           hasChanges={hasChanges}
+          appVersion={updater.appVersion}
+          updateAvailable={updater.hasUpdate}
+          updateBadge={updater.updateBadge}
+          updateLabel={updater.updateLabel}
+          updateDisabled={updater.installing !== null}
+          updateMenuOpen={updater.menuOpen}
+          onToggleUpdates={updater.toggleMenu}
         />
 
         <div className="workspace">
           <main className="canvas" id="panel-canvas">
             <div className="canvas-inner">
+              <UpdateBanners updater={updater} />
               {loading ? (
                 <div className="flex-1 flex items-center justify-center">
                   <div className="spinner" role="status" aria-label="Carregando" />
@@ -245,6 +257,9 @@ const App: React.FC = () => {
           {saving ? 'Salvando...' : 'Salvar Alterações'}
         </button>
       </footer>
+
+      {/* Update menu, dialogs and progress overlay */}
+      <UpdateOverlay updater={updater} />
 
       {/* Toast */}
       {toast && (

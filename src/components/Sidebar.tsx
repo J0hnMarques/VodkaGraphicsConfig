@@ -5,6 +5,13 @@ interface SidebarProps {
   activePanel: string;
   onPanelChange: (panel: string) => void;
   hasChanges: boolean;
+  appVersion: string;
+  updateAvailable: boolean;
+  updateBadge: string | null;
+  updateLabel: string;
+  updateDisabled: boolean;
+  updateMenuOpen: boolean;
+  onToggleUpdates: () => void;
 }
 
 const panels: { key: string; label: string; icon: IconName }[] = [
@@ -19,8 +26,18 @@ const panels: { key: string; label: string; icon: IconName }[] = [
 export const Sidebar: React.FC<SidebarProps> = ({
   activePanel,
   onPanelChange,
-  hasChanges
+  hasChanges,
+  appVersion,
+  updateAvailable,
+  updateBadge,
+  updateLabel,
+  updateDisabled,
+  updateMenuOpen,
+  onToggleUpdates,
 }) => {
+  const version = appVersion ? `v${appVersion}` : 'v…';
+  const updateTitle = `VODKA Graphics Control ${version} — ${updateLabel}`;
+
   return (
     <aside className="rail" aria-label="Navegação do VODKA Graphics Control">
       {/* Wordmark */}
@@ -63,13 +80,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <small>{hasChanges ? 'Salve para aplicar' : 'settings.ini em sincronia'}</small>
           </span>
         </div>
-        <div className="rail-card" title="Desenvolvido para VODKA Port">
-          <span className="dot" />
-          <span className="rail-card-label">
-            <strong>VODKA Port</strong>
-            <small>v1.0.0 · Graphics Control</small>
-          </span>
-        </div>
+        <button
+          type="button"
+          id="rail-update-btn"
+          className={`rail-update-btn ${updateAvailable ? 'has-update' : ''}`}
+          onClick={onToggleUpdates}
+          disabled={updateDisabled}
+          aria-expanded={updateMenuOpen}
+          aria-controls="update-menu"
+          aria-label={updateTitle}
+          title={updateTitle}
+        >
+          <bdi dir="ltr" className="rail-update-ver">
+            {version}
+          </bdi>
+          <span className="rail-update-label">{updateLabel}</span>
+          {updateAvailable && updateBadge && (
+            <span className="compact-update">
+              <Icon name="download" />
+              <bdi dir="ltr">{updateBadge}</bdi>
+            </span>
+          )}
+        </button>
       </div>
     </aside>
   );

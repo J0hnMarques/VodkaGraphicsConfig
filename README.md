@@ -57,6 +57,8 @@ VodkaGraphicsConfig/
 ├── src-tauri/           → Backend Rust (Tauri 2)
 │   ├── src/lib.rs       → Registro dos comandos Tauri
 │   ├── src/launch.rs    → Engine de lançamento do jogo
+│   ├── src/updater.rs   → Atualizador do runtime VODKA
+│   ├── src/app_update.rs → Atualizador do próprio app
 │   └── src-tauri/src/README.md
 ├── analise.txt          → Análise dos 69 settings (benchmark XSX)
 ├── package.json         → Frontend (React + Vite)

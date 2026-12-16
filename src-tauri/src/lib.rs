@@ -1,12 +1,38 @@
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use chrono::Local;
 use serde::{Deserialize, Serialize};
 use sysinfo::{System, CpuRefreshKind, MemoryRefreshKind, RefreshKind};
 use tauri::State;
 
+mod app_update;
 mod launch;
+mod updater;
+
+/// Trava global: só uma atualização (runtime VODKA ou app) roda por vez.
+#[derive(Default)]
+struct UpdateBusy(AtomicBool);
+
+struct UpdateGuard(Arc<UpdateBusy>);
+
+impl Drop for UpdateGuard {
+  fn drop(&mut self) {
+    self.0 .0.store(false, Ordering::SeqCst);
+  }
+}
+
+impl UpdateBusy {
+  fn try_acquire(self: &Arc<Self>) -> Result<UpdateGuard, String> {
+    self
+      .0
+      .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+      .map(|_| UpdateGuard(self.clone()))
+      .map_err(|_| "Já existe uma atualização em andamento. Aguarde terminar.".to_string())
+  }
+}
 
 /// The game's executable file name (the Xbox Series title). The official
 /// launcher names it this way too.
@@ -19,6 +45,7 @@ pub fn run() {
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .manage(std::sync::Arc::new(launch::GameState::default()))
+    .manage(std::sync::Arc::new(UpdateBusy::default()))
     .invoke_handler(tauri::generate_handler![
       get_hardware_info,
       check_path_exists,
@@ -33,8 +60,15 @@ pub fn run() {
       launch_game,
       stop_game,
       get_game_status,
+      get_app_version,
+      check_vodka_update,
+      previous_vodka_releases,
+      install_vodka_update,
+      check_app_update,
+      install_app_update,
     ])
     .setup(|_app| {
+      app_update::schedule_old_exe_cleanup();
       #[cfg(debug_assertions)]
       {
         use tauri::Manager;
@@ -87,6 +121,90 @@ fn get_game_status(
   state: State<'_, std::sync::Arc<launch::GameState>>,
 ) -> Result<launch::GameStatus, String> {
   Ok(launch::status(&state))
+}
+
+// ========== Update commands ==========
+
+/// Versão atual do VODKA Graphics Control (Cargo.toml / tauri.conf.json).
+#[tauri::command]
+fn get_app_version() -> String {
+  app_update::CURRENT_VERSION.to_string()
+}
+
+/// Consulta a release mais recente do runtime VODKA (GitHub + mirror).
+#[tauri::command]
+async fn check_vodka_update(vodka_exe: Option<String>) -> Result<updater::VodkaUpdateInfo, String> {
+  tauri::async_runtime::spawn_blocking(move || updater::check(vodka_exe))
+    .await
+    .map_err(|error| format!("Erro interno ao verificar atualização do VODKA: {error}"))?
+    .map_err(|error| format!("{error:#}"))
+}
+
+/// Lista versões estáveis anteriores do runtime VODKA (rollback).
+#[tauri::command]
+async fn previous_vodka_releases(
+  vodka_exe: Option<String>,
+) -> Result<Vec<updater::VodkaUpdateInfo>, String> {
+  tauri::async_runtime::spawn_blocking(move || updater::previous_releases(vodka_exe))
+    .await
+    .map_err(|error| format!("Erro interno ao listar versões do VODKA: {error}"))?
+    .map_err(|error| format!("{error:#}"))
+}
+
+/// Baixa, verifica e instala o runtime VODKA na pasta detectada.
+#[tauri::command]
+async fn install_vodka_update(
+  app: tauri::AppHandle,
+  busy: State<'_, Arc<UpdateBusy>>,
+  game: State<'_, Arc<launch::GameState>>,
+  vodka_exe: Option<String>,
+  version: Option<String>,
+) -> Result<updater::VodkaUpdateInfo, String> {
+  let guard = busy.inner().try_acquire()?;
+  if launch::status(&game).running {
+    return Err("Pare o jogo antes de instalar uma atualização do VODKA.".to_string());
+  }
+  tauri::async_runtime::spawn_blocking(move || {
+    let _guard = guard;
+    updater::install(&app, vodka_exe, version.as_deref())
+  })
+  .await
+  .map_err(|error| format!("Erro interno ao instalar atualização do VODKA: {error}"))?
+  .map_err(|error| format!("{error:#}"))
+}
+
+/// Consulta releases do próprio VODKA Graphics Control no GitHub.
+#[tauri::command]
+async fn check_app_update(
+  repo: Option<String>,
+  token: Option<String>,
+) -> Result<app_update::AppUpdateInfo, String> {
+  tauri::async_runtime::spawn_blocking(move || app_update::check(repo, token))
+    .await
+    .map_err(|error| format!("Erro interno ao verificar atualização do app: {error}"))?
+    .map_err(|error| format!("{error:#}"))
+}
+
+/// Baixa, verifica e instala uma nova versão do app, reiniciando-o.
+#[tauri::command]
+async fn install_app_update(
+  app: tauri::AppHandle,
+  busy: State<'_, Arc<UpdateBusy>>,
+  game: State<'_, Arc<launch::GameState>>,
+  repo: Option<String>,
+  token: Option<String>,
+) -> Result<app_update::AppUpdateInfo, String> {
+  let guard = busy.inner().try_acquire()?;
+  if launch::status(&game).running {
+    return Err("Pare o jogo antes de atualizar o VODKA Graphics Control.".to_string());
+  }
+  tauri::async_runtime::spawn_blocking(move || {
+    let _guard = guard;
+    app_update::install(&app, repo, token)
+  })
+  .await
+  .map_err(|error| format!("Erro interno ao instalar atualização do app: {error}"))?
+  .map_err(|error| format!("{error:#}"))
 }
 
 // ========== Existing hardware monitoring ==========

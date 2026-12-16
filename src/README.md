@@ -50,6 +50,7 @@ Aliases disponíveis:
 | Desempenho | `PerformancePanel.tsx` | `SettingsService` + `HardwareMonitor` | `types/config.ts`, `types/metadata.ts`, `types/settings.ts`, `constants/analise.ts` |
 | Ambiente | `EnvironmentPanel.tsx` | `EnvOverrides` | - |
 | Ferramentas | `ToolsPanel.tsx` | `ConfigService` | `types/config.ts` |
+| Atualizações (rail + banners/diálogos) | `UpdateCenter.tsx` + botão no `Sidebar.tsx` | `UpdateService` + `useUpdater` | `types/update.ts` |
 
 ## Backend (Rust)
 
@@ -58,3 +59,7 @@ Aliases disponíveis:
 - `launch.rs` — **engine de lançamento do jogo**: detecta o ambiente VODKA,
   monta o comando `vodka.exe run ...` com as `LARP_*`, spawna, monitora e
   envia logs/status para o frontend via eventos.
+- `updater.rs` — atualiza o runtime VODKA (releases oficiais + mirror) e
+  permite voltar para versões anteriores.
+- `app_update.rs` — busca e instala novas versões do VODKA Graphics Control
+  (releases do GitHub; repo/token configuráveis na UI).
