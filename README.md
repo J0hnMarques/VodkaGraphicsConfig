@@ -25,6 +25,23 @@ LARP (código-fonte upstream)  →  VODKA runtime (vodka.exe)  →  VODKA Launch
 | **VODKA Launcher** | GUI oficial — prepara PC, runtimes, updates, lança o runtime | `vodka-launcher.exe` |
 | **VODKA Graphics Control** | **Este app** — gráficos (`settings.ini`) + launch alternativo | esta pasta |
 
+## Workspace (3 partes, 3 sessões)
+
+Este app é a **parte 3** de um workspace com as 3 camadas em pastas isoladas:
+
+```
+C:\Users\jofut\Downloads\vodka-workspace\
+├── vodka-main\            → clone do upstream skuza-oss/vodka   (parte 1)
+├── vodka-win64\           → launcher/binários + configs          (parte 2)
+├── VodkaGraphicsConfig\   → este app                             (parte 3)
+├── update.ps1             → atualiza do git sob demanda
+└── status.ps1             → estado das 3 partes
+```
+
+Atualizar o runtime quando quiser: `update.ps1 -Part vodka-main`
+(`-Check` só relata, `status.ps1` mostra o estado). Detalhes em
+[`docs/contexto/README.md`](docs/contexto/README.md).
+
 ## Estrutura
 
 ```

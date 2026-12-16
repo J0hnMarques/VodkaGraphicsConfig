@@ -1,7 +1,8 @@
 # CHAT 1 — RUNTIME / LARP / VODKA (código-fonte upstream)
 
-**Pasta de trabalho:** `C:\Users\jofut\Downloads\vodka-main`
-**Repositório upstream (NÃO seu):** https://github.com/skuza-oss/vodka
+**Pasta de trabalho:** `C:\Users\jofut\Downloads\vodka-workspace\vodka-main`
+**Clone real de:** `git@github.com:skuza-oss/vodka.git` — branch `main`
+**Atualizar:** `C:\Users\jofut\Downloads\vodka-workspace\update.ps1 -Part vodka-main`
 
 > ⚠️ Este projeto NÃO é seu — é o fork do LARP mantido pelo skuza (GPL-3.0).
 > Você lê/analisa/compila, mas não publica mudanças aqui (a menos que queira

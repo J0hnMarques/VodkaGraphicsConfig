@@ -1,6 +1,7 @@
 # CHAT 3 — VODKA GRAPHICS CONTROL (seu app)
 
 **Pasta de trabalho:** `C:\Users\jofut\Downloads\VodkaGraphicsConfig`
+(acessível também por `C:\Users\jofut\Downloads\vodka-workspace\VodkaGraphicsConfig`)
 **Repositório:** https://github.com/J0hnMarques/VodkaGraphicsConfig (privado, seu)
 **Stack:** Tauri 2 + React 18 + TypeScript + Vite + Tailwind
 

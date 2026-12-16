@@ -1,6 +1,10 @@
 # CHAT 2 — VODKA LAUNCHER (binários instalados)
 
-**Pasta de trabalho:** `C:\Users\jofut\Downloads\vodka-win64`
+**Pasta de trabalho:** `C:\Users\jofut\Downloads\vodka-workspace\vodka-win64`
+(caminho real: `C:\Users\jofut\Downloads\vodka-win64`)
+**Git:** repositório **local** que versiona apenas configs/scripts
+(`*.ini`, `*.json`, `*.ps1`, `*.bat`, `*.md`, `*.txt`); binários ignorados.
+**Atualizar:** `C:\Users\jofut\Downloads\vodka-workspace\update.ps1 -Part vodka-win64`
 **Config oficial lida por ele:** `C:\Users\jofut\AppData\Roaming\app.skuza.vodka\launcher-config.json`
 
 > ⚠️ Esta pasta contém **binários** (`vodka-launcher.exe`, `vodka.exe`, DLLs
