@@ -1,6 +1,6 @@
 [package]
 name = "vodka-graphics-control"
-version = "1.1.0"
+version = "1.2.0"
 description = "VODKA Graphics Control Application"
 edition = "2021"
 
