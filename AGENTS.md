@@ -21,8 +21,14 @@ Tauri 2 + React 18 + TypeScript + Vite + Tailwind. UI em **português (pt-BR)**.
 npm run tauri dev            # dev (frontend + backend)
 npm run build                # build só do frontend (vite, NÃO type-checa)
 cd src-tauri; cargo check    # checa o backend Rust
-build-tauri.cmd              # build completo
+build-tauri.cmd              # build completo (gera exe + SHA256SUMS.txt)
 ```
+
+> **Nunca gere o .exe distribuído com `cargo build --release`.** O Tauri 2 só
+> empacota o frontend (`dist/`) quando o recurso `custom-protocol` está ativo,
+> e apenas o CLI (`npx tauri build`, usado pelo `build-tauri.cmd`) o ativa.
+> Um exe gerado direto pelo cargo abre `http://localhost:1420` e só funciona
+> com o Vite rodando. O `src-tauri/build.rs` aborta o build nesse caso.
 
 ## Git (faça commit + push após mudanças significativas)
 
