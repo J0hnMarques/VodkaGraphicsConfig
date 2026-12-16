@@ -539,10 +539,15 @@ input[type='radio'] {
     color: var(--fg);
   }
 
-  .nav-item[aria-selected='true'] {
+  .nav-item[aria-selected='true'],
+  .nav-item-active {
     background: var(--accent-gradient-soft), var(--raise);
     color: var(--fg);
     font-weight: 650;
+  }
+
+  .nav-item-active > svg {
+    color: var(--accent);
   }
 
   .nav-item > svg {

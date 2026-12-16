@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-controls="panel-canvas"
               title={panel.label}
               onClick={() => onPanelChange(panel.key)}
-              className="nav-item"
+              className={`nav-item ${selected ? 'nav-item-active' : ''}`}
             >
               <Icon name={panel.icon} />
               <span className="nav-label">{panel.label}</span>

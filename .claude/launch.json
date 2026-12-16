@@ -2,9 +2,11 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "agent-teams-cdp",
-      "url": "http://127.0.0.1:57472",
-      "port": 57472
+      "name": "vodka-graphics-control",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 1420,
+      "url": "http://localhost:1420"
     }
   ]
 }

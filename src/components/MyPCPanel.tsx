@@ -18,6 +18,20 @@ interface RecommendationSet {
   settings: Record<string, any>;
 }
 
+interface TierOptionProps {
+  rec: RecommendationSet;
+  selected: boolean;
+  onClick: () => void;
+}
+
+interface SpecCardProps {
+  icon: IconName;
+  label: string;
+  value: string;
+  detail: string;
+  highlight: string;
+}
+
 export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
   const [hardware, setHardware] = useState<HardwareInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,7 +39,6 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
 
-  // Subscribe to hardware updates
   useEffect(() => {
     let unsub: (() => void) | null = null;
     const init = async () => {
@@ -45,16 +58,13 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
     };
   }, []);
 
-  // Generate recommendations based on actual hardware
   const recommendations = useMemo((): RecommendationSet[] => {
     if (!hardware) return [] as RecommendationSet[];
 
     const { cpuCores, ramTotal, vramTotal } = hardware;
-    
-    // Determine hardware class
     const isHighEnd = vramTotal >= 16384 && cpuCores >= 12 && ramTotal >= 32768;
     const isMidRange = vramTotal >= 8192 && cpuCores >= 6 && ramTotal >= 16384;
-    
+
     return [
       {
         tier: 'low',
@@ -81,14 +91,12 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
 
   const handleApply = async () => {
     if (!config || !selectedRec) return;
-    
+
     setApplying(true);
     try {
       const newConfig = JSON.parse(JSON.stringify(config)) as VodkaConfig;
-      
-      // Apply settings to both picture and untested sections
+
       for (const [key, value] of Object.entries(selectedRec.settings)) {
-        // Try picture section first
         if (key in newConfig.picture) {
           (newConfig.picture as Record<string, any>)[key] = value;
         } else if (key in newConfig.untested) {
@@ -96,7 +104,6 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
         }
       }
 
-      // Save to settings.ini
       const path = SettingsService.getSettingsFilePath();
       if (path) {
         const { ConfigService } = await import('@services/ConfigService');
@@ -200,34 +207,28 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
           <span className="section-desc">Escolha o perfil e aplique nas configurações</span>
         </div>
 
-        {/* Tier Selector */}
-        <div className="flex gap-2 mb-6 flex-wrap" role="tablist">
+        {/* Tier Selector — cards clicáveis */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6" role="tablist">
           {recommendations.map((rec) => (
-            <button
+            <TierOption
               key={rec.tier}
-              role="tab"
-              aria-selected={selectedTier === rec.tier}
+              rec={rec}
+              selected={selectedTier === rec.tier}
               onClick={() => setSelectedTier(rec.tier)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                selectedTier === rec.tier
-                  ? 'bg-vodka-purple/20 text-vodka-purple border border-vodka-purple/50'
-                  : 'bg-vodka-gray-800/50 text-vodka-muted hover:bg-vodka-gray-700/50 border border-vodka-gray-600/30'
-              }`}
-            >
-              {rec.label}
-            </button>
+            />
           ))}
         </div>
 
         {/* Selected Tier Details */}
         {selectedRec && (
-          <div className="bg-vodka-gray-800/30 rounded-lg p-5 mb-6 border border-vodka-gray-600/30">
-            <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="bg-vodka-gray-800/30 rounded-lg p-5 border border-vodka-gray-600/30">
+            <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <h3 className="text-lg font-bold text-vodka-text">{selectedRec.label}</h3>
                 <p className="text-vodka-muted mt-1">{selectedRec.description}</p>
               </div>
               <button
+                type="button"
                 onClick={handleApply}
                 disabled={applying}
                 className="btn primary btn-launch whitespace-nowrap"
@@ -248,42 +249,51 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
           </div>
         )}
 
-        {/* All Tiers Comparison */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {recommendations.map((rec) => (
-            <div
-              key={rec.tier}
-              className={`bg-vodka-gray-800/30 rounded-lg p-4 border ${
-                selectedTier === rec.tier
-                  ? 'border-vodka-purple/50 shadow-lg shadow-vodka-purple/10'
-                  : 'border-vodka-gray-600/30'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                  rec.tier === 'low' ? 'bg-green-500/20 text-green-400' :
-                  rec.tier === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                  'bg-purple-500/20 text-purple-400'
-                }`}>
-                  {rec.label}
-                </span>
+        {/* Resumo rápido de todos os perfis */}
+        <div className="mt-8 bg-vodka-gray-800/30 rounded-lg p-4 border border-vodka-gray-600/30">
+          <h2 className="section-title flex items-center gap-2 mb-3">
+            <Icon name="cpu" className="w-5 h-5 text-vodka-purple" />
+            Comparativo de perfis
+          </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {recommendations.map((rec) => (
+              <div
+                key={rec.tier}
+                className={`rounded-lg border p-3 ${
+                  selectedTier === rec.tier
+                    ? 'border-vodka-purple/50 bg-vodka-purple/5'
+                    : 'border-vodka-gray-600/30'
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                    rec.tier === 'low' ? 'bg-green-500/20 text-green-400' :
+                    rec.tier === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
+                    'bg-purple-500/20 text-purple-400'
+                  }`}>
+                    {rec.label}
+                  </span>
+                  {selectedTier === rec.tier && (
+                    <Icon name="check" className="w-4 h-4 text-vodka-purple ml-auto" />
+                  )}
+                </div>
+                <p className="text-xs text-vodka-muted mb-3">{rec.description}</p>
+                <div className="space-y-1 text-xs">
+                  {Object.entries(rec.settings).slice(0, 6).map(([key, value]) => (
+                    <div key={key} className="flex justify-between">
+                      <span className="text-vodka-muted truncate pr-2">{key}</span>
+                      <span className="font-mono text-vodka-text whitespace-nowrap">{String(value)}</span>
+                    </div>
+                  ))}
+                  {Object.keys(rec.settings).length > 6 && (
+                    <p className="text-xs text-vodka-muted text-center mt-2">
+                      +{Object.keys(rec.settings).length - 6} configurações...
+                    </p>
+                  )}
+                </div>
               </div>
-              <p className="text-xs text-vodka-muted mb-4">{rec.description}</p>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {Object.entries(rec.settings).slice(0, 8).map(([key, value]) => (
-                  <div key={key} className="flex justify-between text-xs">
-                    <span className="text-vodka-muted truncate pr-2">{key}</span>
-                    <span className="font-mono text-vodka-text whitespace-nowrap">{String(value)}</span>
-                  </div>
-                ))}
-                {Object.keys(rec.settings).length > 8 && (
-                  <p className="text-xs text-vodka-muted text-center mt-2">
-                    +{Object.keys(rec.settings).length - 8} configurações...
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -305,13 +315,40 @@ export const MyPCPanel: React.FC<MyPCPanelProps> = ({ config }) => {
   );
 };
 
-interface SpecCardProps {
-  icon: IconName;
-  label: string;
-  value: string;
-  detail: string;
-  highlight: string;
-}
+const TierOption: React.FC<TierOptionProps> = ({ rec, selected, onClick }) => {
+  const tierColors = {
+    low: { bg: 'bg-green-500/10', border: 'border-green-500/30', text: 'text-green-400', dot: 'bg-green-500' },
+    medium: { bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', text: 'text-yellow-400', dot: 'bg-yellow-500' },
+    high: { bg: 'bg-purple-500/10', border: 'border-purple-500/30', text: 'text-purple-400', dot: 'bg-purple-500' },
+  };
+
+  const colors = tierColors[rec.tier];
+
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      onClick={onClick}
+      className={`flex flex-col gap-3 rounded-lg border p-4 transition-all cursor-pointer ${
+        selected
+          ? `${colors.border} ${colors.bg} shadow-lg`
+          : 'border-vodka-gray-600/30 hover:border-vodka-purple/50 hover:bg-vodka-purple/5'
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <span className={`px-2 py-0.5 rounded text-xs font-bold ${colors.text}`}>{rec.label}</span>
+        {selected && <span className="ml-auto w-2 h-2 rounded-full" className={colors.dot} />}
+      </div>
+      <p className="text-xs text-vodka-muted leading-relaxed">{rec.description}</p>
+      <div className="mt-auto pt-2 border-t border-t-vodka-gray-600/20">
+        <span className="text-xs font-mono text-vodka-muted">
+          {Object.keys(rec.settings).length} configurações
+        </span>
+      </div>
+    </button>
+  );
+};
 
 const SpecCard: React.FC<SpecCardProps> = ({ icon, label, value, detail, highlight }) => (
   <div className="tile flex flex-col">
@@ -333,17 +370,17 @@ function generateLowSettings(isHighEnd: boolean, isMidRange: boolean, vramMB: nu
     // Resolução e scaling
     'r.RenderTargetScale': isHighEnd ? 0.85 : isMidRange ? 0.75 : 0.65,
     'r.ScreenPercentage': isHighEnd ? 85 : isMidRange ? 75 : 65,
-    
+
     // Sombras - desabilita ou baixa
     'r.ShadowQuality': 0,
     'r.Shadow.CSM.MaxCascades': 1,
     'r.Shadow.RadiusThreshold': 0.01,
-    
+
     // Texturas - baixa
     'r.Streaming.MipBias': 2.0,
     'r.MaxAnisotropy': 2,
     'r.TextureStreaming': 0,
-    
+
     // Efeitos - desabilita
     'r.BloomQuality': 0,
     'r.DepthOfFieldQuality': 0,
@@ -351,22 +388,22 @@ function generateLowSettings(isHighEnd: boolean, isMidRange: boolean, vramMB: nu
     'r.AmbientOcclusionLevels': 0,
     'r.LensFlareQuality': 0,
     'r.SceneColorFringeQuality': 0,
-    
+
     // Folhagem
     'foliage.LODDistanceScale': 0.5,
     'grass.DensityScale': 0.3,
-    
+
     // LODs agressivos
     'r.StaticMeshLODDistanceScale': 0.5,
     'r.SkeletalMeshLODBias': 2,
-    
+
     // Partículas
     'r.ParticleLODBias': 2,
-    
+
     // Reflexos
     'r.ReflectionQuality': 0,
     'r.RayTracing': 0,
-    
+
     // Anti-aliasing
     'r.PostProcessAAQuality': 2,
   };
@@ -382,18 +419,18 @@ function generateMediumSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB
     // Resolução e scaling
     'r.RenderTargetScale': isHighEnd ? 1.0 : 0.9,
     'r.ScreenPercentage': isHighEnd ? 100 : 90,
-    
+
     // Sombras - médio
     'r.ShadowQuality': 3,
     'r.Shadow.CSM.MaxCascades': 4,
     'r.Shadow.RadiusThreshold': 0.05,
     'r.Shadow.DistanceScale': 1.0,
-    
+
     // Texturas - médio/alto
     'r.Streaming.MipBias': 0.5,
     'r.MaxAnisotropy': 8,
     'r.TextureStreaming': 1,
-    
+
     // Efeitos - habilitados
     'r.BloomQuality': 4,
     'r.DepthOfFieldQuality': 2,
@@ -401,30 +438,30 @@ function generateMediumSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB
     'r.AmbientOcclusionLevels': 2,
     'r.LensFlareQuality': 2,
     'r.SceneColorFringeQuality': 1,
-    
+
     // Folhagem
     'foliage.LODDistanceScale': 1.0,
     'grass.DensityScale': 0.8,
-    
+
     // LODs equilibrados
     'r.StaticMeshLODDistanceScale': 1.0,
     'r.SkeletalMeshLODBias': 0,
-    
+
     // Partículas
     'r.ParticleLODBias': 0,
-    
+
     // Reflexos
     'r.ReflectionQuality': 3,
     'r.RayTracing': isHighEnd ? 1 : 0,
     'r.RayTracing.GlobalIllumination': isHighEnd ? 1 : 0,
     'r.RayTracing.Reflections': isHighEnd ? 1 : 0,
     'r.RayTracing.Shadows': isHighEnd ? 1 : 0,
-    
+
     // Anti-aliasing
     'r.PostProcessAAQuality': 4,
     'r.TemporalAA.Upsampling': 1,
     'r.TemporalAA.Algorithm': 1,
-    
+
     // Water
     'r.Water.SingleLayer.ReflectionQuality': 2,
     'r.Water.SingleLayer.RefractionQuality': 2,
@@ -444,7 +481,7 @@ function generateHighSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB: 
     // Resolução nativa
     'r.RenderTargetScale': 1.0,
     'r.ScreenPercentage': 100,
-    
+
     // Sombras - máximo
     'r.ShadowQuality': 5,
     'r.Shadow.CSM.MaxCascades': 6,
@@ -452,7 +489,7 @@ function generateHighSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB: 
     'r.Shadow.DistanceScale': 1.5,
     'r.Shadow.MaxResolution': 4096,
     'r.Shadow.CSM.TransitionScale': 1.0,
-    
+
     // Texturas - máximo
     'r.Streaming.MipBias': 0,
     'r.MaxAnisotropy': 16,
@@ -460,7 +497,7 @@ function generateHighSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB: 
     'r.Streaming.PoolSize': Math.floor(vramMB * 0.9),
     'r.Streaming.MaxTempMemoryAllowed': 128,
     'r.Streaming.MaxEffectiveScreenSize': 0,
-    
+
     // Efeitos - máximo
     'r.BloomQuality': 5,
     'r.DepthOfFieldQuality': 4,
@@ -469,19 +506,19 @@ function generateHighSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB: 
     'r.LensFlareQuality': 3,
     'r.SceneColorFringeQuality': 2,
     'r.EyeAdaptationQuality': 2,
-    
+
     // Folhagem - máximo
     'foliage.LODDistanceScale': 2.0,
     'grass.DensityScale': 1.5,
     'grass.MaxDensityScale': 2.0,
-    
+
     // LODs - mínimo
     'r.StaticMeshLODDistanceScale': 2.0,
     'r.SkeletalMeshLODBias': -1,
-    
+
     // Partículas - máximo
     'r.ParticleLODBias': -1,
-    
+
     // Reflexos - RT completo
     'r.ReflectionQuality': 4,
     'r.RayTracing': 1,
@@ -490,30 +527,30 @@ function generateHighSettings(isHighEnd: boolean, _isMidRange: boolean, vramMB: 
     'r.RayTracing.Shadows': 1,
     'r.RayTracing.AmbientOcclusion': 1,
     'r.RayTracing.Denoiser': 1,
-    
+
     // Anti-aliasing - TAAU alto
     'r.PostProcessAAQuality': 6,
     'r.TemporalAA.Upsampling': 1,
     'r.TemporalAA.Algorithm': 1,
     'r.TemporalAA.HistorySize': 64,
-    
+
     // Water - máximo
     'r.Water.SingleLayer.ReflectionQuality': 3,
     'r.Water.SingleLayer.RefractionQuality': 3,
     'r.Water.Tessellation': 1,
-    
+
     // Character quality
     'r.CharacterQuality': 3,
     'r.HairStrandsQuality': isHighEnd ? 2 : 1,
-    
+
     // Volumetric
     'r.VolumetricFog': 1,
     'r.VolumetricFog.GridSize': 128,
-    
+
     // Lumen (GI)
     'r.Lumen.DiffuseIndirect': isHighEnd ? 1 : 0,
     'r.Lumen.Reflections': isHighEnd ? 1 : 0,
-    
+
     // Virtual Shadow Maps
     'r.Shadow.Virtual.Enable': isHighEnd ? 1 : 0,
     'r.Shadow.Virtual.MaxResolution': 4096,
