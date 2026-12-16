@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vodka-black: #0a0a0d;
+  --vodka-dark: #131317;
+  --vodka-darker: #0d0d10;
+  --vodka-card: #1a1a20;
+  --vodka-orange: #ff7a00;
+  --vodka-orange-light: #ffa540;
+  --vodka-orange-dark: #cc5e00;
+  --vodka-borders: #2a2a35;
+  --vodka-text: #e8e8ed;
+  --vodka-muted: #9a9aa8; /* contraste melhorado sobre fundo escuro (≥4.5:1) */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, var(--vodka-black) 0%, var(--vodka-dark) 50%, var(--vodka-darker) 100%);
+  color: var(--vodka-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar customizada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--vodka-darker);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vodka-borders);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vodka-orange-dark);
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 122, 0, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(255, 122, 0, 0.2);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+.animate-pulse-slow {
+  animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Acessibilidade: respeitar preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-pulse-slow,
+  .animate-glow {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Acessibilidade: foco visível e consistente */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vodka-orange);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Botões e controles recebem foco visível por padrão (teclado) */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--vodka-orange);
+  outline-offset: 2px;
+}
+
+/* Utilitários */
+.glass {
+  background: rgba(26, 26, 32, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gradient-orange {
+  background: linear-gradient(135deg, var(--vodka-orange) 0%, var(--vodka-orange-dark) 100%);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--vodka-orange) 0%, var(--vodka-orange-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Componentes */
+.card {
+  @apply bg-vodka-card border border-vodka-borders rounded-xl p-4;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--vodka-orange-dark);
+  box-shadow: 0 0 20px rgba(255, 122, 0, 0.1);
+}
+
+.card-inner {
+  @apply bg-vodka-darker/50 border border-vodka-borders rounded-lg p-4;
+  transition: all 0.2s ease;
+}
+
+.card-inner:hover {
+  border-color: var(--vodka-orange-dark);
+  box-shadow: 0 0 15px rgba(255, 122, 0, 0.08);
+}
+
+.btn-primary {
+  @apply bg-vodka-orange hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+}
+
+.btn-secondary {
+  @apply bg-vodka-borders hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200;
+}
+
+.btn-danger {
+  @apply bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 font-medium py-2 px-4 rounded-lg transition-all duration-200;
+}
+
+.btn-danger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.input-field {
+  @apply bg-vodka-darker border border-vodka-borders rounded-lg px-3 py-2 text-white placeholder-vodka-muted focus:outline-none focus:border-vodka-orange transition-colors;
+}
+
+.toggle-switch {
+  @apply relative w-12 h-6 rounded-full transition-colors duration-200;
+}
+
+.toggle-switch.on {
+  @apply bg-vodka-orange;
+}
+
+.toggle-switch.off {
+  @apply bg-vodka-borders;
+}
+
+.toggle-switch::after {
+  content: '';
+  @apply absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-200;
+}
+
+.toggle-switch.on::after {
+  transform: translateX(24px);
+}
+
+/* Slider customizado */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--vodka-borders);
+  border-radius: 3px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--vodka-orange);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 10px rgba(255, 122, 0, 0.3);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(255, 122, 0, 0.5);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--vodka-orange);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px rgba(255, 122, 0, 0.3);
+}
+
+/* Tooltip */
+.tooltip {
+  @apply absolute z-50 px-3 py-2 text-sm bg-vodka-card border border-vodka-borders rounded-lg shadow-xl;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.2s;
+}
+
+.tooltip.show {
+  opacity: 1;
+  transform: translateY(0);
+}

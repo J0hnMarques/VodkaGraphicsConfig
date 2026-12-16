@@ -1,0 +1,1696 @@
+LINUX4REAL
+/
+GRAPHICS
+GTA 6 PC PORT · INTERIM
+|
+How it was tested
+|
+← HOME
+GTA 6 PC port · L4-XbPc · interim results, Dec 13, 2026
+
+All 69 graphics settings, tested
+Every setting with frame-time cost per level, VRAM, an image verdict and a recommendation. The three presets are at the bottom.
+
+All screenshots are 4K. Open "Compare images" under a setting and compare them with the slider and zoom.
+
+Interim
+Automated tests, one PC, one night. A first look, not 100% accurate.
+How it was tested
+69
+settings tested
+11
+visible difference
+50
+no clear difference
+8
+not tested / uncertain / measured only
+Key results
+11 of 69 settings make a clearly visible difference. That doesn't mean the rest do nothing. Many only change VRAM use, some can't be judged by an automated test (weapons, animals, movement), and others only matter in situations the test didn't cover.
+lod_scale matters most: 1.5 gives clearly better distant detail for +2–4 ms → Quality.
+Most expensive for nothing: global_illumination_quality ultra costs +5.1 ms and looks identical outdoors. You would mainly notice it indoors.
+Watch out for traps:
+VRAM traps: local_shadow_quality ultra takes +2.2 GB of VRAM with no visible difference.
+Frame-time traps: lod_scale 2 and 4 cost +4.7 / +14.5 ms and look barely better than 1.5.
+Broken settings: some don't work correctly in the port yet. reflection_quality above low leaks VRAM, rt_local_shadows above low draws blocky shadows, vrs_enabled breaks glass. They were left out of the test and stay at the Xbox Series X value.
+Lowering settings almost never saves anything (exception: lod_scale), but often makes the image visibly worse: character textures, soft shadows, car shadows.
+How to read the tables
+View distance & LOD
+Shadows
+Lighting, fog & effects
+Water
+Textures
+Characters, vehicles, weapons
+Presets
+All
+Visible
+Identical
+Expensive · VRAM · Saves
+Not tested / uncertain
+Search, e.g. shadow
+View distance & LOD 11
+How far out and in how much detail objects, trees, grass and cars are shown.
+
+lod_scale
+Visible difference
+Expensive
+Detail distance: how far away objects are still drawn at full quality. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.25	−4.00 ms	+61 MB	Live 1×
+0.5	−2.22 ms	+34 MB	Live 1×
+0.75	−0.98 ms	−4 MB	Live 1× · Camera run 1×
+1	Console (XSX) – reference
+1.5	+2.81 ms	+82 MB	Live 1× · Camera run 1×
+2	+4.66 ms	+222 MB	Live 1× · Camera run 1×
+4	+14.52 ms	+668 MB	Live 1×
+The most important setting. At 1.5, buildings in the background are drawn with much more detail and look clearly better, and palm trees get real geometry and shadows in the distance. Worth it for +2–4 ms. 2 and 4 cost much more (+4.7 / +14.5 ms) and barely look better. Lower (0.25–0.75) saves 1–4 ms, but palm trees, signs and foliage visibly disappear.
+
+Recommendation
+Quality
+1.5
+Normal
+1 console
+Performance
+0.75
+about −1 ms · trees at 40–60 m get blurrier
+Image findings
+1.5: background buildings are much more detailed and sharper, palm trees in the distance get real geometry and shadows. The biggest visual gain on this page. 2/4: barely better than 1.5. 0.75: small loss (dithered railing, trees at 40–60 m blurrier). 0.25/0.5: clear loss (palm trees turn into flat sprites, signs and traffic cones degrade, dithering).
+
+Compare images · 3 shot series · 21 shots
+imposter_quality
+Looks identical
+Quality of the flat stand-in sprites (impostors) for very distant trees and buildings. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.13 ms	−8 MB	Live 1× · Camera run 1×
+medium	Console (XSX) – reference
+high	+0.28 ms	+17 MB	Live 1×
+ultra	+0.10 ms	+96 MB	Live 3× · Camera run 1×
+Looks identical, costs nothing.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Skyline, distance, 13:00, clear sky: low and ultra show the same distant trees and buildings as the console setting. The only change is foliage shadows moving in the wind (difference score 4.7–5.3, noise 11.2) → no visible difference.
+
+Compare images · 4 shot series · 19 shots
+small_cull_threshold
+Looks identical
+VRAM
+Size below which small objects are no longer drawn. Console: 1 · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	+0.30 ms	+15 MB	Live 1× · Camera run 1×
+0.5	+0.15 ms	+1 MB	Live 1×
+1	Console (XSX) – reference
+2	+0.37 ms	+8 MB	Live 1× · Camera run 1×
+4	+0.05 ms	−488 MB	Live 1× · Restart 1×
+No visible difference, ms within noise. Level 4 saves ~490 MB of VRAM with no visible loss at the test locations (only 1 measurement).
+
+Recommendation
+Quality
+1 console
+Normal
+1 console
+Performance
+4
+about 490 MB less VRAM · no visible change in the test scenes
+Image findings
+No effect on image or frame time in the street, skyline and dense city scenes.
+
+Compare images · 2 shot series · 8 shots
+decoration_resolution_shift
+Looks identical
+VRAM
+Resolution of decoration details (meaning guessed from the name). Console: 0 · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	Console (XSX) – reference
+1	−0.27 ms	−304 MB	Restart 1×
+2	−0.81 ms	−183 MB	Restart 1×
+3	−0.07 ms	−352 MB	Restart 1×
+No difference at 15 m distance, up to level 3. Saves 180–350 MB of VRAM, ms ≈ 0. Not checked up close.
+
+Recommendation
+Quality
+0 console
+Normal
+0 console
+Performance
+Normal is the best
+Image findings
+No difference at 15 m distance, up to level 3. VRAM −180…−350 MB.
+
+Compare images · 1 shot series · 5 shots
+grass_lod
+Looks identical
+Grass detail in the distance. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.25	+0.05 ms	−32 MB	Live 1×
+0.5	−0.01 ms	±0 MB	Live 1× · Camera run 1×
+0.75	−0.15 ms	−1 MB	Live 1×
+1	Console (XSX) – reference
+1.5	−0.04 ms	±0 MB	Live 1×
+2	+0.11 ms	±0 MB	Live 1× · Camera run 1×
+4	−0.02 ms	±0 MB	Live 1×
+No effect: from 0.25 to 4 the grass looks identical and costs nothing.
+
+Recommendation
+Quality
+1 console
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Meadow 16:30 and Grass and trees up close, sunny: 0.25…4 vs the console control shots. Density and structure identical; the differences are wind movement (difference score 22.6–24.2, noise 26.8) → no visible difference.
+
+Compare images · 3 shot series · 23 shots
+tree_quality
+No visible gain
+Trees: foliage and branches. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.05 ms	+4 MB	Live 1×
+medium	Console (XSX) – reference
+high	+2.18 ms	+4 MB	Live 1×
+high makes trees pop in and doesn't look any better. It also measured +2.2 ms once. Keep the console value.
+
+Recommendation
+Quality
+medium console
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+In still shots, foliage and branches at low and high match the console setting; the only differences are wind movement (difference score 21.6–22.9, noise 25.6). In motion, high makes trees pop in. No visible improvement.
+
+Compare images · 2 shot series · 8 shots
+tree_tessellation_enabled
+Looks identical
+Finer geometry for tree trunks. Console: off
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	Console (XSX) – reference
+on	−0.36 ms	−76 MB	Live 1×
+On looks identical, ms ≈ 0.
+
+Recommendation
+Quality
+on
+Normal
+off console
+Performance
+Normal is the best
+Image findings
+On vs console: trunks and ground identical (difference score 21.1, noise 25.7) → no visible difference.
+
+Compare images · 2 shot series · 6 shots
+tessellation
+Looks identical
+Finer geometry for surfaces such as curbs and ground. Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.19 ms	−92 MB	Live 1×
+medium	+1.06 ms ?	+16 MB	Live 1×
+implausible
+high	Console (XSX) – reference
+ultra	+0.60 ms	−2 MB	Live 1×
+No difference on asphalt and curbs. medium +1.1 ms is implausible (a level below console can't cost more) → noise.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Asphalt: low/medium/ultra vs console, difference score 1.8–2.6 (noise 2.0) → no visible difference on asphalt or curbs.
+
+Compare images · 4 shot series · 19 shots
+pom_quality
+Looks identical
+Fake depth on ground surfaces (asphalt, paving) without real geometry. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.07 ms	±0 MB	Live 1×
+medium	Console (XSX) – reference
+high	+0.25 ms	±0 MB	Live 1×
+ultra	−0.80 ms ?	±0 MB	Live 1×
+implausible
+Looks identical. ultra −0.8 ms is implausible (a higher level can't be cheaper) → noise.
+
+Recommendation
+Quality
+ultra
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Asphalt, sunny rough surface. The SUV on the left drives off in slow motion; the center of the asphalt is directly comparable (difference score 2.1/3.8). low/ultra look the same as console → no visible difference.
+
+Compare images · 4 shot series · 19 shots
+vehicle_lod_bias
+Visible difference
+When cars switch to simpler models (negative = simpler sooner). Console: 0
+
+Level	Δ frame time	Δ VRAM	Measurements
+-1	−1.88 ms ?	+40 MB	Live 1×
+contradictory
+-0.5	+1.69 ms ?	−13 MB	Live 1×
+contradictory
+0	Console (XSX) – reference
+0.5	−0.61 ms	+9 MB	Live 1×
+1	−0.12 ms	−50 MB	Live 1×
+At 0.5 and 1, cars in the background get more detail: windows and lights are drawn. Only worth it at 4K or WQHD. −1 makes the bus at 40–60 m visibly worse. The ms values contradict each other (−0.5: +1.7 ms, −1: −1.9 ms), so they're unreliable.
+
+Recommendation
+Quality
+0.5
+Normal
+0 console
+Performance
+Normal is the best
+Image findings
+0.5 / 1: distant cars show windows and lights instead of simplified models. You mostly notice it at 4K or WQHD. −1: visibly worse on the bus at 40–60 m. ms values unreliable.
+
+Compare images · 2 shot series · 12 shots
+vehicle_hd_count
+Barely visible
+How many cars are drawn in HD quality at the same time. Console: 2 · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	+0.66 ms ?	+10 MB	Live 1× · Camera run 1×
+implausible
+1	+0.60 ms	−9 MB	Live 1×
+2	Console (XSX) – reference
+3	+0.45 ms	±0 MB	Live 1×
+4	+3.55 ms ?	+1 MB	Live 1×
+implausible
+6	+0.96 ms ?	−50 MB	Live 1×
+implausible
+8	+0.23 ms	−23 MB	Live 1× · Camera run 1×
+Barely visible: higher values let distant cars keep their HD model. In busy scenes that can cost extra ms or VRAM. The measured ms values jump around (level 4: +3.6 ms, level 8: +0.2 ms), so they're noise.
+
+Recommendation
+Quality
+2 console
+Normal
+2 console
+Performance
+Normal is the best
+Image findings
+Street with pedestrians, time frozen: 0…8 show only drift over time (difference score 1.4→3.3). Few cars were in frame. With more traffic, distant cars keep the HD model longer: hard to see, but it can cost ms or VRAM in some situations.
+
+Compare images · 2 shot series · 16 shots
+Shadows 13
+Sun, lamp, ray-traced and special shadows.
+
+directional_shadow_quality
+Visible difference
+Saves
+Resolution of sun shadows. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.67 ms	−379 MB	Restart 2×
+medium	+0.14 ms	−229 MB	Restart 2×
+high	Console (XSX) – reference
+ultra	+0.11 ms	+10 MB	Restart 2×
+low only shows when you zoom in on fine lattice shadows. Single test: −0.7 ms, −380 MB. In the preset test (4 launches) it saved only −0.3 ms in shadow and city scenes, but 0.1–1.0 GB of VRAM. ultra slightly sharper, ~0 ms.
+
+Recommendation
+Quality
+ultra
+Normal
+high console
+Performance
+low
+−0.3 ms, up to 1 GB less VRAM · fine lattice shadows slightly softer
+Image findings
+low: fine lattice shadows slightly softer (only visible when zoomed), −0.6…−0.8 ms, −380 MB. ultra: slightly sharper, ~0 ms.
+
+Compare images · 2 shot series · 10 shots
+shadow_soft_shadows
+Visible difference
+Soft shadow edges. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.07 ms	+6 MB	Restart 2×
+medium	−0.16 ms	−451 MB	Restart 2×
+high	Console (XSX) – reference
+ultra	−0.16 ms	−340 MB	Restart 2×
+low = hard, unnatural shadow edges and saves nothing. medium/ultra look the same as console.
+
+Recommendation
+Quality
+ultra
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+low: clearly hard, unnatural shadow edges → don't go below the console value. medium/ultra: same as console.
+
+Compare images · 2 shot series · 10 shots
+directional_screen_space_shadow_quality
+Your call
+Fine contact shadows from the sun (screen-space). Console: 0 · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	Console (XSX) – reference
+1	−0.23 ms	+109 MB	Live 1× · Restart 1×
+2	+0.49 ms	−1 MB	Live 1×
+3	+0.17 ms	+1 MB	Live 1×
+Higher levels make shadows more angular, in places with a bit more detail. No performance cost. Your call.
+
+Recommendation
+Quality
+0 console
+Normal
+0 console
+Performance
+Normal is the best
+Image findings
+Higher levels make the shadows more angular. Some edges gain a little detail, but they look blocky. No measurable cost (ms ±0.3), so turn it on if you like the look.
+
+Compare images · 4 shot series · 17 shots
+local_shadow_quality
+Looks identical
+VRAM
+Shadows from lamps, street lights and shop lighting. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.19 ms	−52 MB	Restart 1× · Camera run 1×
+medium	+0.05 ms	+36 MB	Restart 1× · Camera run 1×
+high	Console (XSX) – reference
+ultra	−0.27 ms	+2200 MB	Restart 1× · Camera run 1×
+VRAM trap: ultra costs +2.2 GB of VRAM, looks identical, ms ≈ 0.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Night restarts (60 s warm-up, draw calls ±3 %): low/medium/ultra 23.45–23.8 ms vs console 23.6/23.7 → ~0 ms. ultra +2.2 GB VRAM. No visible difference in street-light or shop lighting (pedestrians and traffic vary).
+
+Compare images · 2 shot series · 10 shots
+rt_directional_shadows
+Visible difference
+Ray-traced sun shadows. Console: low
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	Console (XSX) – reference
+medium	−0.14 ms	−135 MB	Live 1× · Restart 1×
+high	−0.27 ms ?	±0 MB	Live 1×
+set live only, needs a restart
+ultra	+0.02 ms ?	±0 MB	Live 1×
+set live only, needs a restart
+medium is one level above console (low) but looked worse: hard, pixelated tree shadows. high/ultra were only switched live. This setting needs a restart, so those two levels are untested.
+
+Recommendation
+Quality
+low console
+Normal
+low console
+Performance
+Normal is the best
+Image findings
+One restart with medium vs the console control shots (Shadow edges, 15:30): visible difference. Shadow edges are hard and pixelated, tree shadows hard instead of soft (difference score 6.2, noise 2.6). No effect when switched live. Cost ~0 ms (+0.1), VRAM −170 MB.
+
+Compare images · 4 shot series · 17 shots
+rt_dynamic_shadows
+Visible difference
+Ray-traced shadows from moving objects (cars). Console: on
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	+0.20 ms	+12 MB	Live 2×
+on	Console (XSX) – reference
+off = moving cars, objects and NPCs lose their ray-traced shadows (visible). on costs very little.
+
+Recommendation
+Quality
+on console
+Normal
+on console
+Performance
+Normal is the best
+Image findings
+Night, Arcadia, time frozen, parked cars under a street light (difference score for off 3.65, noise 1.46). off: the SUV and pickup are brighter and lose the shadows the lamp casts on them. The same goes for other objects and NPCs. on costs very little performance.
+
+Compare images · 4 shot series · 11 shots
+rt_lod_light_shadows
+Looks identical
+Ray-traced shadows for distant lights. Console: off · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	Console (XSX) – reference
+on	+0.10 ms	+2 MB	Live 1× · Camera run 1×
+on: no difference (night), ms ≈ 0.
+
+Recommendation
+Quality
+on
+Normal
+off console
+Performance
+Normal is the best
+Image findings
+Night, Biscayne, 20:30, 9 s burst of shots: on vs console difference score 0.45, noise 0.68 → no visible difference.
+
+Compare images · 1 shot series · 3 shots
+shadow_alpha_shadow_quality
+Looks identical
+Shadows from see-through surfaces (foliage, fences). Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.53 ms	+37 MB	Live 1×
+medium	Console (XSX) – reference
+high	+0.09 ms	−10 MB	Live 1×
+ultra	±0.00 ms	±0 MB	Live 1×
+Foliage shadows identical at all levels, ms ≈ 0.
+
+Recommendation
+Quality
+medium console
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Foliage shadows on trunks and grass identical at low/high/ultra (difference score 12.0–12.8, noise 19.0) → no visible difference.
+
+Compare images · 2 shot series · 10 shots
+shadow_alpha_tinted_shadows
+Looks identical
+Colored shadows cast through glass. Console: on · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	+0.10 ms	+45 MB	Live 1× · Restart 1×
+on	Console (XSX) – reference
+off looks identical and saves nothing.
+
+Recommendation
+Quality
+on console
+Normal
+on console
+Performance
+Normal is the best
+Image findings
+Glass facade, 13:00, clear sky: glass stairwell in sunlight with light patches inside. off vs console difference score 1.16 (noise 2.19), no changed blocks → no visible difference.
+
+Compare images · 4 shot series · 12 shots
+shadow_grass_shadows
+Barely visible
+VRAM
+Shadows in grass. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.08 ms	−345 MB	Live 2× · Restart 1×
+medium	Console (XSX) – reference
+high	−0.27 ms	±0 MB	Live 2×
+ultra	+0.05 ms	−1 MB	Live 2×
+Higher levels make grass shadows slightly harder and better distributed, but you barely see it. Not worth it. low saves 345 MB of VRAM with no visible loss at the test locations.
+
+Recommendation
+Quality
+medium console
+Normal
+medium console
+Performance
+low
+about 345 MB less VRAM · no visible change in the test scenes
+Image findings
+Higher levels give slightly harder, better distributed grass shadows. Barely visible and not worth it. low: no visible loss in the test views and about 345 MB less VRAM.
+
+Compare images · 5 shot series · 23 shots
+shadow_long_shadows
+Visible difference
+Long shadows when the sun is low. Console: off
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	Console (XSX) – reference
+on	±0.00 ms	+50 MB	Live 1×
+At sunset, shadows stretch out long and move with the sun. Costs almost nothing (0 ms, +50 MB) and looks nicer.
+
+Recommendation
+Quality
+on
+Normal
+off console
+Performance
+Normal is the best
+Image findings
+Long shadows only show when the sun is low: at sunset they stretch out and follow the sun as it moves. Costs almost nothing. The automated check of a single still frame (17:15, clear sky, sandy area) found no difference above noise, because one frame can't show the movement.
+
+Compare images · 3 shot series · 9 shots
+shadow_particle_shadows
+Not tested
+Shadows from smoke and particles. Console: on
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	+1.21 ms ?	+2 MB	Live 1×
+implausible
+on	Console (XSX) – reference
+Not tested: no scene had smoke or particles in direct sunlight. The +1.2 ms with off is implausible (off can't cost more).
+
+Recommendation
+Quality
+on console
+Normal
+on console
+Performance
+Normal is the best
+Image findings
+Street with pedestrians, 14:00, clear sky: no smoke in sunlight in frame → particle shadows not tested.
+
+Compare images · 2 shot series · 6 shots
+world_height_shadow_quality
+Looks identical
+Shadows from terrain and elevation in the distance. Console: 0 · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	Console (XSX) – reference
+1	+0.10 ms	−49 MB	Live 2× · Restart 1×
+2	+0.68 ms	+1 MB	Live 1×
+3	−0.46 ms	−8 MB	Live 1×
+No effect at the test locations: no difference in the image, ms within noise.
+
+Recommendation
+Quality
+0 console
+Normal
+0 console
+Performance
+Normal is the best
+Image findings
+Live switch and one restart at the lowest level, compared with the console control shots: no visible difference (difference score within noise), ms ±0.3 → no effect in these views.
+
+Compare images · 4 shot series · 17 shots
+Lighting, fog & effects 13
+Indirect lighting, fog, lens flares, mirrors, skin, particles.
+
+global_illumination_quality
+Identical outdoors
+Expensive
+Indirect lighting: light bouncing off walls and floors. Console: medium · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+medium	Console (XSX) – reference
+high	−0.14 ms	−238 MB	Restart 3×
+ultra	+5.09 ms	+156 MB	Restart 3×
+Outdoors, ultra costs +5.1 ms (confirmed at 3 locations) and looks the same. You notice indirect light mostly in rooms and interiors, which the test didn't cover. high also looks the same outdoors and saves 240 MB of VRAM.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Shadow edges, 15:30, shots after restart: high and ultra match the console 1:1 in the shaded area. Only foliage moved in the wind between starts. ultra costs +4.6–5.6 ms (3 locations). All test scenes were outdoors. Indirect light shows most in rooms and interiors, so that's where you would notice a difference.
+
+Compare images · 3 shot series · 12 shots
+lighting_quality
+Looks identical
+General lighting quality. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+medium	Console (XSX) – reference
+high	+0.17 ms	+30 MB	Live 2×
+ultra	+0.56 ms	+96 MB	Live 2× · Restart 1×
+No visible difference. ultra may cost up to ~1 ms (the measurements disagree).
+
+Recommendation
+Quality
+medium console
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Live (high, ultra) and ultra after restart vs. two console control shots (night, 60 s warm-up): no visible difference. ultra after restart: 25.2 ms vs. 23.6 ms on console settings, with +9 % draw calls → real extra cost ≤ 1 ms, uncertain.
+
+Compare images · 5 shot series · 17 shots
+timecycle_quality
+Barely visible
+Lighting and color system for time of day and weather. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+1.17 ms ?	±0 MB	Live 1×
+implausible
+medium	Console (XSX) – reference
+high	−0.25 ms	±0 MB	Live 1×
+ultra	+0.54 ms	+8 MB	Live 1×
+Slightly improves the weather and weather effects. In clear weather you barely see it. low +1.2 ms is implausible → noise.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Higher levels slightly improve the weather and its effects. In clear weather there is little to see. The test shots (sunset, rain) showed no visible difference. The ms values are noise.
+
+Compare images · 3 shot series · 15 shots
+volumetrics_quality
+Visible difference
+Quality of fog and light in the air. Console: 4 (= high)
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.10 ms	−3 MB	Live 1×
+medium	+0.38 ms	−1 MB	Live 1×
+high	+0.30 ms	±0 MB	Live 3×
+4 (= high)	Console (XSX) – reference
+ultra	+0.07 ms	+11 MB	Live 2×
+4 is the same as high. low = coarse, milky light cone in fog (visibly worse, saves nothing). medium/high/ultra look the same. False alarm: the first measurement showed +2.4 ms, 3 re-measurements only +0.1–0.3.
+
+Recommendation
+Quality
+4 (= high) console
+Normal
+4 (= high) console
+Performance
+Normal is the best
+Image findings
+Fog, series of shots over 25 s, noise 2.5: low = coarse, milky light cone under a streetlight, seen through a palm tree (1:1 crop, difference score 5.4). medium/high/ultra ≈ console. 3 re-measurements: high +0.1/+0.3 ms, ultra +0.25 ms (the earlier +2.38 ms was noise).
+
+Compare images · 2 shot series · 12 shots
+volumetrics_lighting_quality
+Visible difference
+Expensive
+Light cones in fog (e.g. under streetlights). Console: medium · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.42 ms	+238 MB	Restart 1×
+medium	Console (XSX) – reference
+high	+0.49 ms	−40 MB	Restart 1×
+ultra	+1.89 ms	+188 MB	Restart 1×
+low is the better choice here: the light cones stay visible and, oddly, the fog looks more realistic. ultra draws a sharply defined light cone but costs +1.9 ms (1 measurement, in fog).
+
+Recommendation
+Quality
+low
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+low: the light cones are visible and the fog looks more realistic than with the console setting. ultra: sharply defined light cone (+1.89 ms, measured in the Fog scene after a clean restart; the +0.25 ms re-measurement belongs to volumetrics_quality). The cone varies between starts.
+
+Compare images · 1 shot series · 5 shots
+volumetrics_raymarch_resolution_unclamped
+Visible difference
+Fog computed at full resolution. Console: off · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	Console (XSX) – reference
+on	+0.59 ms	+268 MB	Restart 1×
+on looks worse (milky) and costs +0.6 ms and +270 MB.
+
+Recommendation
+Quality
+off console
+Normal
+off console
+Performance
+Normal is the best
+Image findings
+on ≈ as milky as volumetrics_lighting_quality at low, +0.59 ms, +269 MB → off
+
+Compare images · 1 shot series · 3 shots
+lens_flares_screen_res_div_exponent
+Looks identical
+Lens flare resolution (0 = full, higher = coarser). Console: 2
+
+Level	Δ frame time	Δ VRAM	Measurements
+0	−1.28 ms ?	−1 MB	Live 1×
+implausible
+1	−0.58 ms	±0 MB	Live 1×
+2	Console (XSX) – reference
+3	−0.27 ms	−2 MB	Live 1×
+4	+0.11 ms	−1 MB	Live 1×
+No difference, even with the sun directly in frame. Level 0 (full resolution) was supposedly 1.3 ms faster: implausible → noise.
+
+Recommendation
+Quality
+2 console
+Normal
+2 console
+Performance
+Normal is the best
+Image findings
+Sun in frame, 17:15, clear, sun directly over the sea: 0/1/3/4 vs. console. The only hotspot is a banner plane flying past (difference score 3.0–3.6, noise 8.7) → no visible difference.
+
+Compare images · 3 shot series · 18 shots
+ssro_sample_count
+Looks identical
+Number of steps for screen-space reflections (meaning guessed from the name). Console: 2
+
+Level	Δ frame time	Δ VRAM	Measurements
+1	−0.32 ms	+6 MB	Live 2×
+2	Console (XSX) – reference
+4	+0.41 ms	−2 MB	Live 2×
+8	−0.01 ms	+1 MB	Live 2×
+No difference on glass or water, ms ±0.4.
+
+Recommendation
+Quality
+2 console
+Normal
+2 console
+Performance
+Normal is the best
+Image findings
+Marina and Glass facade, scene frozen: 1/4/8 show only drift over time (difference score 2.0→2.9) → no visible difference on the glass facade or the water.
+
+Compare images · 7 shot series · 33 shots
+bvh_quality
+Looks identical
+Accuracy of the ray tracing scene (matters for reflections). Console: high · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.01 ms	+14 MB	Live 1× · Camera run 1×
+medium	+0.12 ms	−22 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.03 ms	+8 MB	Live 1× · Camera run 1×
+Reflection in the glass 1:1 identical, ms ≈ 0.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Glass facade, scene frozen: low/medium/ultra vs. console. The stairwell reflected in the glass strip is 1:1 identical → no visible difference.
+
+Compare images · 4 shot series · 19 shots
+alpha_transmission
+Looks identical
+Light shining through thin leaves (backlighting). Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.05 ms	+20 MB	Live 1×
+medium	−0.84 ms	+31 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.38 ms	−17 MB	Live 1×
+Backlit foliage identical at all levels, ms within noise.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Backlit foliage, low/medium/ultra vs. console: identical (difference score 14.9–15.9, noise 22.2) → no visible difference.
+
+Compare images · 2 shot series · 10 shots
+particle_quality
+Not tested
+Smoke, sparks, dust. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.32 ms	−8 MB	Live 1×
+medium	Console (XSX) – reference
+high	+0.46 ms	+3 MB	Live 1×
+ultra	+0.12 ms	−1 MB	Live 1×
+Hard to test. You can use high, but how much live particles (smoke, fire, explosions) cost on high was not tested. ms ≈ 0–0.5 in the test scenes.
+
+Recommendation
+Quality
+medium console
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Street with pedestrians (14:00, clear) and a rainy street: no particle source like smoke, fire or dust in frame. Particles only show up in live situations such as fires or explosions, which the automated test can't create. The frame time measurement holds for normal scenes, not for scenes full of particles.
+
+Compare images · 3 shot series · 15 shots
+mirror_quality
+Uncertain
+Mirrors, e.g. car side mirrors. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.17 ms	−249 MB	Restart 1×
+medium	−0.15 ms	−535 MB	Restart 1×
+high (console, control shot)	−0.05 ms	−263 MB	Restart 1×
+ultra	+0.10 ms	−507 MB	Restart 1×
+Important: a different car stood at the mirror on every start, because the scene reloads. What this setting really changes is the side mirrors: how good the reflection is and how far it reaches. That wasn't tested. The lower VRAM values are not confirmed.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Car mirror, 14:00, clear, clean restart per level, the side mirror fills the frame. Because the scene reloads on every start, a different car stood there each time, so the shots only compare loosely. The real effect is the side mirror reflection: its quality and how far it reaches. That was not tested properly. Automated review: low has coarser edges in the reflection, but a manual check could not confirm it. The VRAM drops in the table are not confirmed: even the control run at the console level (high) shows −263 MB.
+
+Compare images · 4 shot series · 19 shots
+subsurface_scatter_quality
+Looks identical
+Light beneath the skin (e.g. red ears when backlit). Console: medium · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.53 ms	−269 MB	Restart 1×
+medium	Console (XSX) – reference
+high	−0.37 ms	−182 MB	Restart 1×
+ultra	−0.50 ms	−250 MB	Restart 1×
+Skin looks the same at all levels. All levels were ~0.5 ms faster and ~250 MB smaller than the console. That points to startup variance rather than a real gain (1 measurement).
+
+Recommendation
+Quality
+ultra
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+Face in evening light, 17:45, clear, face and ear: low/ultra vs. console show no visible difference in the skin. Hotspots come from a different head pose on each start and were ignored on purpose.
+
+Compare images · 2 shot series · 10 shots
+Water 9
+Water surface, reflections, waves, sand.
+
+water_quality
+Looks identical
+Overall water quality. Console: 4 (= high)
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.52 ms	+59 MB	Live 1×
+medium	+0.10 ms	−32 MB	Live 1×
+high	+0.06 ms	±0 MB	Live 1×
+4 (= high)	Console (XSX) – reference
+ultra	−0.16 ms	−1 MB	Live 1×
+4 is the same as high. Water looks identical. Frame time within noise.
+
+Recommendation
+Quality
+ultra
+Normal
+4 (= high) console
+Performance
+Normal is the best
+Image findings
+Marina, calm water, 13:00, clear sky: low and ultra vs. console. Water and reflections look the same. The only differences are a moving yacht and clouds (difference score 7.7–8.3, noise 25.8) → no visible difference.
+
+Compare images · 3 shot series · 18 shots
+water_lighting_quality
+Looks identical
+How well light reacts on and under the water surface. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.05 ms	+122 MB	Restart 1×
+medium	−0.55 ms	+130 MB	Restart 1×
+high	Console (XSX) – reference
+ultra	−0.30 ms	+178 MB	Restart 1×
+Sets the quality of how light reacts on the water. No difference in the test scene, frame time ≈ 0.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Marina, same spot, time and weather. The heatmaps for low, medium and ultra vs. console stay at the level of the control shots (only the boat and waves move) → no visible difference.
+
+Compare images · 1 shot series · 5 shots
+water_reflection_res_x
+Looks identical
+Water reflection resolution (width). Console: 512x256
+
+Level	Δ frame time	Δ VRAM	Measurements
+256	+0.02 ms	−1 MB	Live 1×
+512x256	Console (XSX) – reference
+1024	+0.07 ms	±0 MB	Live 2×
+2048	+0.38 ms	+1 MB	Live 2×
+Always set x and y together, x is twice y: 512 × 256 (console) or 1024 × 512. More resolution makes the reflection pixels sharper, but you only really see it once the water reflection quality is set higher too, and that can cost frame time and VRAM. 2048 costs about +0.4 ms.
+
+Recommendation
+Quality
+1024
+Normal
+512 console
+Performance
+Normal is the best
+Image findings
+256, 1024 and 2048: no visible difference. The yacht and waves move between shots, so changes there don't count. Sharper reflection pixels only become clearly visible with a higher water reflection quality.
+
+Compare images · 3 shot series · 15 shots
+water_reflection_res_y
+Looks identical
+Water reflection resolution (height). Console: 256
+
+Level	Δ frame time	Δ VRAM	Measurements
+128	+0.48 ms	+2 MB	Live 1×
+256	Console (XSX) – reference
+512	+0.05 ms	+1 MB	Live 1×
+1024	−0.25 ms	−2 MB	Live 1×
+Always set together with water_reflection_res_x, y is half of x: 256 for 512 (console) or 512 for 1024. More resolution makes the reflection pixels sharper, but you only really see it once the water reflection quality is set higher too, and that can cost frame time and VRAM. Frame time within noise.
+
+Recommendation
+Quality
+512
+Normal
+256 console
+Performance
+Normal is the best
+Image findings
+Water scene, 13:00, clear sky: 128, 512 and 1024 vs. console. Reflections of the jetty and boat look the same (difference score 5.3–6.3, noise 8.8) → no visible difference. Sharper reflection pixels only become clearly visible with a higher water reflection quality.
+
+Compare images · 2 shot series · 10 shots
+water_reflection_ssr
+Looks identical
+Screen-space reflections on the water. Console: on
+
+Level	Δ frame time	Δ VRAM	Measurements
+off	±0.00 ms	±0 MB	Live 1×
+on	Console (XSX) – reference
+Off: reflections stay, at most slightly weaker. Saves 0 ms. An earlier "much weaker" result was a false alarm.
+
+Recommendation
+Quality
+on console
+Normal
+on console
+Performance
+Normal is the best
+Image findings
+Water scene, 13:00, clear sky: with off, the reflections of the posts and the hull are still there, at most slightly weaker. The earlier "much weaker" result (08:28) was not confirmed → keep the console value (on).
+
+Compare images · 2 shot series · 6 shots
+water_simulation_quality
+Looks identical
+VRAM
+Water physics (waves around boats). Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.12 ms	+40 MB	Restart 1× · Camera run 1×
+medium	+0.04 ms	+54 MB	Restart 1× · Camera run 1×
+high	Console (XSX) – reference
+ultra	+0.36 ms	+406 MB	Restart 1× · Camera run 1×
+Identical. ultra costs +400 MB VRAM.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Marina, same spot, time and weather. Differences stay at noise level (boat and waves move) → no visible difference. ultra costs +400 MB.
+
+Compare images · 1 shot series · 5 shots
+water_surface_wave_sim_quality
+Barely visible
+Wave simulation on the open sea. Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.05 ms	±0 MB	Live 1×
+medium	+0.09 ms	±0 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.02 ms	±0 MB	Live 1×
+Barely visible: the water geometry gets finer (more faces), so the surface looks more realistic. 0 ms.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+You can see it slightly: higher levels give the water surface finer geometry with more faces, which looks more realistic. The automated check on the open sea (13:00, clear sky) found nothing above noise because the waves move between shots.
+
+Compare images · 4 shot series · 20 shots
+water_tessellation_quality
+Looks identical
+Geometric detail of the water surface. Console: low
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	Console (XSX) – reference
+medium	−0.03 ms	±0 MB	Live 1×
+high	−0.07 ms	±0 MB	Live 1×
+ultra	−0.01 ms	±0 MB	Live 1×
+Identical, 0 ms. Settings above the console value (low) gain nothing.
+
+Recommendation
+Quality
+high
+Normal
+low console
+Performance
+Normal is the best
+Image findings
+Open sea, 13:00, clear sky: medium, high and ultra vs. console, difference score 5.2–6.0, noise 14.93. No image area above noise → no visible difference.
+
+Compare images · 4 shot series · 20 shots
+deepsurface_quality
+Not tested
+VRAM
+Deformable ground such as sand and mud. Console: high · requires restart
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.23 ms	−62 MB	Restart 1×
+medium	+0.17 ms	+14 MB	Restart 1×
+high	Console (XSX) – reference
+ultra	−0.23 ms	+368 MB	Restart 1×
+Not really testable: you would have to deform the sand live, e.g. walk across the beach or drive a car through it. Untouched sand looks identical. ultra costs +370 MB VRAM.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Sand pit on the shore, 13:00, clear sky: low and ultra vs. console, the sand is identical. The setting only shows when sand or mud gets deformed live (footprints, tire tracks), which the automated test can't do.
+
+Compare images · 2 shot series · 10 shots
+Textures 16
+When textures get coarser and how they stream in.
+
+texture_streaming_quality
+Hard to see
+How fast textures load and unload, by quality and LOD. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.01 ms	+8 MB	Live 1× · Camera run 1×
+medium	Console (XSX) – reference
+high	−0.42 ms	−18 MB	Live 1×
+ultra	−0.14 ms	+48 MB	Live 1× · Camera run 1×
+Sets how fast textures load and unload, depending on their quality and LOD. Hard to see in still images: once everything has loaded, it looks the same. ms ≈ 0.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+After teleport, 13:00, clear: low/medium/ultra vs. console, no visible difference once loading had finished. The effect shows while textures stream in as you move, which still shots don't capture.
+
+Compare images · 3 shot series · 14 shots
+max_tex_upgrades_per_frame
+Measured only
+How many textures are uploaded per frame. Console: 5 · applies instantly
+
+Level	Δ frame time	Δ VRAM	Measurements
+1	−0.29 ms	+1 MB	Live 1× · Camera run 1×
+5	Console (XSX) – reference
+10	+0.27 ms	−3 MB	Live 1×
+20	−0.08 ms	±0 MB	Live 1× · Camera run 1×
+40	−1.18 ms ?	±0 MB	Live 1×
+outlier
+Can't be tested or seen in still images. Higher values let textures load faster while driving or flying. ms within noise (40: −1.2 ms is an outlier).
+
+Recommendation
+Quality
+20
+Normal
+5 console
+Performance
+20
+textures load faster while driving or flying · no measured cost
+Image findings
+Sets how many textures get upgraded per frame. That only matters when you move fast (driving, flying), so still frames show nothing. The measurement is noise. Quality and Performance both use 20.
+
+No shots for this setting, measurements only.
+
+tex_lod_scale_global
+Hard to see
+Distance at which all textures get coarser. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.25	+1.14 ms ?	+90 MB	Live 1×
+implausible
+0.5	+0.52 ms	+2 MB	Live 1×
+0.75	+0.52 ms	+6 MB	Live 1×
+1	Console (XSX) – reference
+1.5	−0.18 ms	−23 MB	Live 1×
+2	+0.27 ms	−21 MB	Live 1×
+4	+0.64 ms	+4 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. In the test shots, facades and logos looked equally sharp from 0.25 to 4. ms within noise.
+
+Recommendation
+Quality
+1.5
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Skyline, distance, repeat series of shots (clouds and palms move, facades comparable): 0.25/0.5/4 vs. console. Facade logo and windows equally sharp at 1:1 (2× zoom) → no visible difference. Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 3 shot series · 18 shots
+tex_lod_scale_buildings
+Hard to see
+Like the global texture distance, but for buildings only. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.25	+0.10 ms	−9 MB	Live 1×
+0.5	+0.42 ms	−22 MB	Live 1×
+0.75	+0.13 ms	+40 MB	Live 1×
+1	Console (XSX) – reference
+1.5	−1.03 ms ?	−7 MB	Live 2×
+implausible
+2	+2.06 ms ?	+7 MB	Live 1×
+implausible
+4	+0.96 ms	+6 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms jumps around (1.5: −1.0, 2: +2.1) → noise.
+
+Recommendation
+Quality
+1.5
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.58): 0.25: difference score 1.26, 4: 1.26. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 4 shot series · 23 shots
+tex_lod_scale_hd
+Hard to see
+Texture distance for HD textures. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.25	+0.25 ms	±0 MB	Live 1×
+0.5	−0.02 ms	−11 MB	Live 1×
+0.75	−0.20 ms	+2 MB	Live 1×
+1	Console (XSX) – reference
+1.5	−0.07 ms	+1 MB	Live 1×
+2	−0.02 ms	±0 MB	Live 1×
+4	−0.24 ms	−8 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms ≈ 0.
+
+Recommendation
+Quality
+1.5
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Skyline, distance: 0.25/4 vs. console, facade (2× zoom) identical → no visible difference. Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 3 shot series · 18 shots
+tex_lod_scale_lod
+Hard to see
+Texture distance for LOD models. Console: 2
+
+Level	Δ frame time	Δ VRAM	Measurements
+1	+1.77 ms ?	+7 MB	Live 1×
+single measurement
+2	Console (XSX) – reference
+4	−0.05 ms	−8 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. 1: +1.8 ms is a single measurement, probably noise.
+
+Recommendation
+Quality
+2 console
+Normal
+2 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.37): 1: difference score 0.7, 4: 1.22. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_mat_high
+Hard to see
+Texture distance for high-level materials. Console: 0.25
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.125	+0.15 ms	−2 MB	Live 1×
+0.25	Console (XSX) – reference
+0.5	−0.25 ms	−9 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms ≈ 0.
+
+Recommendation
+Quality
+0.375
+Normal
+0.25 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.43): 0.125: difference score 0.73, 0.5: 0.65. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_mat_med
+Hard to see
+Texture distance for medium-level materials. Console: 0.5
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.5	Console (XSX) – reference
+1	−0.18 ms	−9 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. Level 0.25 was only checked visually, not measured.
+
+Recommendation
+Quality
+0.5 console
+Normal
+0.5 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.36): 0.25: difference score 1.22, 1: 1.21. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_mat_low
+Hard to see
+Texture distance for low-level materials. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.5	−0.15 ms	−1 MB	Live 1×
+1	Console (XSX) – reference
+2	−0.12 ms	±0 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms ≈ 0.
+
+Recommendation
+Quality
+1 console
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.33): 0.5: difference score 1.21, 2: 1.21. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_objects
+Hard to see
+Texture distance for objects. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.5	+2.58 ms ?	−1 MB	Live 1×
+implausible
+1	Console (XSX) – reference
+2	+0.20 ms	±0 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. 0.5: +2.6 ms is implausible (coarser can't cost more) → noise.
+
+Recommendation
+Quality
+1 console
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 1.49): 0.5: difference score 0.54, 2: 1.49. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_orphan_hd
+Hard to see
+Texture distance for HD textures without a fixed assignment. Console: 1
+
+Level	Δ frame time	Δ VRAM	Measurements
+0.5	−0.70 ms	+1 MB	Live 1×
+1	Console (XSX) – reference
+2	+0.10 ms	±0 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms within noise.
+
+Recommendation
+Quality
+1 console
+Normal
+1 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.34): 0.5: difference score 0.62, 2: 1.19. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_slod1
+Hard to see
+Texture distance for distant models, level 1. Console: 4
+
+Level	Δ frame time	Δ VRAM	Measurements
+2	−0.27 ms	+1 MB	Live 1×
+4	Console (XSX) – reference
+8	−0.32 ms	±0 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms ≈ 0.
+
+Recommendation
+Quality
+4 console
+Normal
+4 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.39): 2: difference score 1.26, 8: 1.24. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_slod2
+Hard to see
+Texture distance for distant models, level 2. Console: 8
+
+Level	Δ frame time	Δ VRAM	Measurements
+8	Console (XSX) – reference
+16	+0.10 ms	+2 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. Level 4 was only checked visually, not measured.
+
+Recommendation
+Quality
+8 console
+Normal
+8 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.32): 4: difference score 1.25, 16: 1.21. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_slod3
+Hard to see
+Texture distance for distant models, level 3. Console: 16
+
+Level	Δ frame time	Δ VRAM	Measurements
+8	−0.10 ms	+8 MB	Live 1×
+16	Console (XSX) – reference
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. Level 32 was only checked visually, not measured.
+
+Recommendation
+Quality
+16 console
+Normal
+16 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.28): 8: difference score 1.2, 32: 1.22. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+tex_lod_scale_slod4
+Hard to see
+Texture distance for distant models, level 4. Console: 32
+
+Level	Δ frame time	Δ VRAM	Measurements
+16	±0.00 ms	±0 MB	Live 1×
+32	Console (XSX) – reference
+64	+0.25 ms	+8 MB	Live 1×
+The level sets at what distance this group of textures switches to a coarser version. Hard to see in still images, because textures only load and unload while you drive or move. ms ≈ 0.
+
+Recommendation
+Quality
+32 console
+Normal
+32 console
+Performance
+Normal is the best
+Image findings
+Extreme levels vs. two console control shots (noise 2.29): 16: difference score 0.69, 64: 1.22. No image area above noise → no visible difference (facades, pavement, litter identical 1:1). Still shots can't show the loading and unloading that happens while you move.
+
+Compare images · 1 shot series · 4 shots
+decal_quality
+Looks identical
+Painted-on details: litter, cracks, markings. Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.10 ms	+8 MB	Live 1×
+medium	−0.28 ms	−1 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.10 ms	−17 MB	Live 1×
+Identical, ms ≈ 0.
+
+Recommendation
+Quality
+ultra
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Asphalt, 15:30, clear: low/ultra vs. console. Litter, cracks and markings identical, only foliage shadows move (difference score 0.9–3.2, noise 8.3) → no visible difference.
+
+Compare images · 4 shot series · 19 shots
+Characters, vehicles, weapons 7
+Textures and detail of people, cars, weapons and animals.
+
+ped_max_texture_quality
+Visible difference
+Character texture resolution (clothing, skin). Console: ultra
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.02 ms	+70 MB	Live 1×
+medium	−0.08 ms	−32 MB	Live 1×
+high	−0.20 ms	+10 MB	Live 1×
+ultra	Console (XSX) – reference
+Lowering it is visibly worse: fabric, dirt and hair turn blurry. Saves 0 ms.
+
+Recommendation
+Quality
+ultra console
+Normal
+ultra console
+Performance
+Normal is the best
+Image findings
+Character up close, pose frozen and head locked in place (difference score 6.3): visible difference. The console value (ultra) shows fabric texture and dirt on the tank top and detail in the chest hair. low and high are both clearly smoother and blurrier (at 1:1).
+
+Compare images · 2 shot series · 10 shots
+ped_prop_max_texture_quality
+Looks identical
+Textures of character accessories (caps, glasses). Console: ultra
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.03 ms	+30 MB	Live 1×
+medium	+0.02 ms	+8 MB	Live 1×
+high	+0.07 ms	+2 MB	Live 1×
+ultra	Console (XSX) – reference
+The cap stays equally sharp down to low. 0 ms.
+
+Recommendation
+Quality
+ultra console
+Normal
+ultra console
+Performance
+Normal is the best
+Image findings
+The cap is equally sharp down to low → no visible difference.
+
+Compare images · 2 shot series · 10 shots
+hair_gpu_memory_budget
+Looks identical
+Memory budget for hair. Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	±0.00 ms	+27 MB	Live 1×
+medium	−0.01 ms	±0 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.39 ms	±0 MB	Live 1×
+Hair looks identical, 0 ms.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+Character up close with game time frozen, shots over 18 s. The pose holds and the head drifts only slowly. low, medium and ultra vs. console: hair, beard and cap look the same → no visible difference.
+
+Compare images · 2 shot series · 10 shots
+hair_simulation_quality
+Measured only
+Hair movement (wind). Console: high
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.10 ms	−3 MB	Live 1×
+medium	+0.72 ms	±0 MB	Live 1×
+high	Console (XSX) – reference
+ultra	−0.02 ms	±0 MB	Live 1×
+Measured only: no visible effect in still images. Hair movement can't be compared in a still image. Frame time within noise.
+
+Recommendation
+Quality
+high console
+Normal
+high console
+Performance
+Normal is the best
+Image findings
+This is a simulation, so still images can't show it. Frame time measured only.
+
+Compare images · 1 shot series · 5 shots
+fur_display_quality
+Not tested
+Animal fur. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	+0.83 ms	−26 MB	Live 1×
+medium	Console (XSX) – reference
+high	−0.15 ms	±0 MB	Live 1×
+ultra	−0.14 ms	+1 MB	Live 1×
+Not tested: the automated test can't spawn animals.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+The shots show an empty street with no character and no fur in the frame. A real test needs a furry animal (dog or cat) close up with time frozen. Spawning weapons, animals or vehicle damage is not possible in game version 1.0.2.1 → not tested, keep the console value.
+
+Compare images · 2 shot series · 10 shots
+vehicle_max_texture_quality
+Looks identical
+Car texture resolution. Console: ultra
+
+Level	Δ frame time	Δ VRAM	Measurements
+medium	+1.21 ms ?	−1 MB	Live 1×
+contradictory
+high	−1.07 ms ?	+20 MB	Live 1×
+contradictory
+ultra	Console (XSX) – reference
+Paint and rims equally sharp. The frame time values contradict each other (high −1.1 / medium +1.2) → noise. An earlier "visible" result was not confirmed.
+
+Recommendation
+Quality
+ultra console
+Normal
+ultra console
+Performance
+Normal is the best
+Image findings
+Street with pedestrians, 14:00, clear sky: low and medium vs. console. Paint and rims of the (moving) sedan are equally sharp (difference score 1.1–2.1, noise 4.0) → no visible difference. The earlier "visible" result was not confirmed.
+
+Compare images · 2 shot series · 10 shots
+weapon_max_texture_quality
+Not tested
+Weapon texture resolution. Console: medium
+
+Level	Δ frame time	Δ VRAM	Measurements
+low	−0.41 ms	±0 MB	Live 1×
+medium	Console (XSX) – reference
+high	−0.02 ms	±0 MB	Live 1×
+ultra	−0.05 ms	+8 MB	Live 1×
+Higher levels only cost more VRAM. Not tested visually: the automated test can't spawn weapons.
+
+Recommendation
+Quality
+high
+Normal
+medium console
+Performance
+Normal is the best
+Image findings
+The shots show an empty street; the player character is not in the frame, so no weapon is visible. Spawning weapons, animals or vehicle damage is not possible in game version 1.0.2.1 → not tested, keep the console value.
+
+Compare images · 2 shot series · 10 shots
+Presets
+Quality is my own preset, the one I play with. Normal follows the Xbox Series X settings and the measurements. Performance only aims at frame time and VRAM, based on the measurements.
+
+Made for 16 GB VRAM and 32 GB RAM. Resolution doesn't matter. The repo or build you use may still have VRAM or RAM leaks or crashes; these presets don't fix that.
+
+Setting	Quality	Normal	Performance
+lod_scale	1.5	1	0.75
+imposter_quality	high	medium	medium
+small_cull_threshold	1	1	4
+tree_tessellation_enabled	on	off	off
+pom_quality	ultra	medium	medium
+vehicle_lod_bias	0.5	0	0
+directional_shadow_quality	ultra	high	low
+shadow_soft_shadows	ultra	high	high
+rt_lod_light_shadows	on	off	off
+shadow_grass_shadows	medium	medium	low
+shadow_long_shadows	on	off	off
+global_illumination_quality	high	medium	medium
+timecycle_quality	high	medium	medium
+volumetrics_lighting_quality	low	medium	medium
+subsurface_scatter_quality	ultra	medium	medium
+water_quality	ultra	4 (= high)	4 (= high)
+water_reflection_res_x	1024	512	512
+water_reflection_res_y	512	256	256
+water_tessellation_quality	high	low	low
+texture_streaming_quality	high	medium	medium
+max_tex_upgrades_per_frame measured only	20	5	20
+tex_lod_scale_global	1.5	1	1
+tex_lod_scale_buildings	1.5	1	1
+tex_lod_scale_hd	1.5	1	1
+tex_lod_scale_mat_high	0.375	0.25	0.25
+decal_quality	ultra	high	high
+fur_display_quality not tested	high	medium	medium
+weapon_max_texture_quality not tested	high	medium	medium
+desired_fps not tested	60	30	30
+map_msaa not tested	on	off	off
+Download
+Quality.ini
+Normal.ini
+Performance.ini
+Copy the lines into the [untested] section of your settings.ini.
+
+Everything not listed stays at the Xbox Series X value in all three presets. Grey = same as Normal.
+
+Bottom line: There is hardly any FPS to gain without a visible loss; the Xbox Series X settings are already efficient. Performance saves about 0.7–1.7 ms and some VRAM, at the cost of slightly blurrier trees at 40–60 m. Quality is where the real difference is.
+
+Preset shots
+One restart per preset, 6 locations. In these shots Quality has lod_scale 1.5 and Performance has shadows low + lod_scale 0.75, the parts you actually see. The full presets change a few more settings (table above).
+
+Compare preset shots · 6 locations · 26 shots
+Measured
+Frame time in ms, difference to Normal below. Same runs as the shots: 2 launches per preset in mirrored order, GPU load 95–99%, no stutter over 100 ms. Measured with the core of each preset: Quality = lod_scale 1.5, Performance = shadows low + lod_scale 0.75. The full Quality preset raises more settings and will cost more.
+
+Scene	Normal	Quality	Performance
+Dense city	25.73 ms 39 FPS	29.44 ms 34 FPS
++3.71	25.03 ms 40 FPS
+−0.70
+City at noon	22.35 ms 45 FPS	24.50 ms 41 FPS
++2.15	21.44 ms 47 FPS
+−0.91
+Skyline, distance	22.99 ms 43 FPS	25.55 ms 39 FPS
++2.56	22.25 ms 45 FPS
+−0.74
+Shadow edges	23.84 ms 42 FPS	26.13 ms 38 FPS
++2.29	22.45 ms 45 FPS
+−1.39
+Character up close	21.68 ms 46 FPS	22.15 ms 45 FPS
++0.47	20.90 ms 48 FPS
+−0.78
+Fog	22.74 ms 44 FPS	25.77 ms 39 FPS
++3.03	21.00 ms 48 FPS
+−1.74
+Camera flight with fast 180° turn	23.53 ms 43 FPS	25.21 ms 40 FPS
++1.68	21.95 ms 47 FPS
+−1.58
+VRAM, dense city / city at noon	10.70 / 11.22 GB	11.46 / 12.00 GB	10.70 / 11.09 GB
+Shadows low on its own, measured separately: −0.27 to −0.35 ms and up to 1 GB less VRAM during a camera flight.
+
+Endurance run (25 min, lod_scale 1.5)
+VRAM: at most 89.7% of the budget (limit 90%), so almost no headroom. Memory use grows slowly (about 6 MB per minute). The full Quality preset also raises texture settings and wasn't part of this run, so keep an eye on VRAM.
+Stutters over 100 ms: 3, all right after a teleport or a fast camera pan. In normal play: 0.
+No crash. Frame time is the same in the first and second half (median 26.5 / 26.7 ms).
+As of Dec 13, 2026, 19:10. Measurements: automated test runs; Δ = mean of live, restart and camera-run results vs. the console. Image verdicts: automated image review, cross-checked. Presets: acceptance runs and a 25-minute endurance run.
+LINUX4REAL · L4-XbPc is an independent research and compatibility project. This page hosts screenshots and measurements only, no game files.
