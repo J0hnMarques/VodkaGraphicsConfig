@@ -5,6 +5,7 @@ import { LaunchService, type VodkaEnvironment } from '@services/LaunchService';
 import { getValue, isChanged, getConsoleValue } from '@services/configUtils';
 import { SETTINGS_META, displayValue, getMeta } from '@types/metadata';
 import { ANALISE_PRESETS } from '@constants/analise';
+import { Icon, type IconName } from '@components/Icon';
 
 interface OverviewPanelProps {
   config: VodkaConfig | null;
@@ -87,89 +88,93 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({ config }) => {
 
   const totalPresetKeys = Object.keys(PRESET_KEYS).length;
 
+  const statusTiles: {
+    icon: IconName;
+    title: string;
+    state: string;
+    ok: boolean;
+    detail: string;
+  }[] = [
+    {
+      icon: 'folder',
+      title: 'Arquivo settings.ini',
+      state: config ? 'Carregado' : 'Não carregado',
+      ok: !!config,
+      detail: config ? `${Object.keys(config.picture).length + Object.keys(config.untested).length} parâmetros lidos` : 'Selecione o arquivo para começar',
+    },
+    {
+      icon: 'play',
+      title: 'Jogo em execução',
+      state: gameRunning ? `Executando (PID ${gamePid})` : envChecked ? 'Não está rodando' : 'Verificando…',
+      ok: gameRunning,
+      detail: gameRunning ? 'Processo do jogo ativo' : envChecked ? 'Nenhum processo do jogo detectado' : 'Consultando o processo…',
+    },
+    {
+      icon: 'shieldCheck',
+      title: 'Instalação VODKA',
+      state: vodaEnv?.found ? 'Detectada' : envChecked ? 'Não encontrada' : 'Verificando…',
+      ok: !!vodaEnv?.found,
+      detail: vodaEnv?.gameDir
+        ? vodaEnv.gameDir
+        : envChecked
+          ? 'Launcher config não localizado'
+          : 'Buscando launcher-config…',
+    },
+  ];
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabeçalho */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Visão Geral</h2>
-          <p className="text-vodka-muted mt-1">
-            Estado da configuração e resumo das alterações
-          </p>
+          <h1 className="page-title">Visão Geral</h1>
+          <p className="page-meta">Estado da configuração e resumo das alterações</p>
         </div>
-
-        {/* Status do arquivo */}
-        <div className="flex items-center gap-3 px-4 py-2 bg-vodka-card border border-vodka-borders rounded-xl">
-          <span
-            className={`w-2.5 h-2.5 rounded-full ${config ? 'bg-green-500 animate-pulse-slow' : 'bg-red-500'}`}
-            aria-hidden
-          />
-          <div className="text-sm">
-            <div className="font-medium text-green-400">Configuração carregada</div>
-            <div className="text-xs text-vodka-muted max-w-[260px] truncate font-mono" title={filePath}>
-              {filePath || 'Nenhum arquivo selecionado'}
-            </div>
-          </div>
+        <div className="chip max-w-[360px]" title={filePath}>
+          <span className={`dot ${config ? 'ok' : 'danger'}`} aria-hidden />
+          <span className="truncate">{filePath || 'Nenhum arquivo selecionado'}</span>
         </div>
-      </div>
+      </header>
 
-      {/* Status: arquivo vs jogo vs conexão */}
-      <div className="card grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[
-          {
-            icon: '📄',
-            title: 'Arquivo settings.ini',
-            state: config ? 'Carregado' : 'Não carregado',
-            ok: !!config,
-            detail: config ? `${Object.keys(config.picture).length + Object.keys(config.untested).length} parâmetros lidos` : 'Selecione o arquivo para começar',
-          },
-          {
-            icon: '🎮',
-            title: 'Jogo em execução',
-            state: gameRunning ? `Executando (PID ${gamePid})` : envChecked ? 'Não está rodando' : 'Verificando…',
-            ok: gameRunning,
-            detail: gameRunning ? 'Processo do jogo ativo' : envChecked ? 'Nenhum processo do jogo detectado' : 'Consultando o processo…',
-          },
-          {
-            icon: '🔌',
-            title: 'Instalação VODKA',
-            state: vodaEnv?.found ? 'Detectada' : envChecked ? 'Não encontrada' : 'Verificando…',
-            ok: !!vodaEnv?.found,
-            detail: vodaEnv?.gameDir
-              ? vodaEnv.gameDir
-              : envChecked
-                ? 'Launcher config não localizado'
-                : 'Buscando launcher-config…',
-          },
-        ].map(s => (
-          <div key={s.title} className="p-3 bg-vodka-darker/50 rounded-lg flex items-start gap-3">
-            <span className="text-xl" aria-hidden>{s.icon}</span>
-            <div className="min-w-0">
-              <div className="text-xs uppercase tracking-wide text-vodka-muted">{s.title}</div>
-              <div className={`font-semibold text-sm ${s.ok ? 'text-green-400' : 'text-vodka-muted'}`}>{s.state}</div>
-              <div className="text-xs text-vodka-muted mt-0.5 break-all">{s.detail}</div>
+      {/* Status: arquivo vs jogo vs instalação */}
+      <section>
+        <div className="section-head">
+          <h2 className="section-title">Status</h2>
+          <span className="section-desc">Configuração carregada</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
+          {statusTiles.map((s) => (
+            <div key={s.title} className="tile flex items-start gap-3">
+              <span className={`mt-0.5 ${s.ok ? 'text-green-400' : 'text-vodka-muted'}`} aria-hidden>
+                <Icon name={s.icon} />
+              </span>
+              <div className="min-w-0">
+                <div className="field-label">{s.title}</div>
+                <div className={`font-semibold text-sm mt-0.5 ${s.ok ? 'text-green-400' : 'text-vodka-muted'}`}>{s.state}</div>
+                <div className="text-xs text-vodka-muted mt-1 break-all font-mono leading-relaxed">{s.detail}</div>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </section>
 
       {/* Alertas relevantes */}
       {changedSettings.length > 0 && (
-        <div className="card border-vodka-orange/30 bg-vodka-orange/5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold flex items-center gap-2">
-              <span aria-hidden>✏️</span> Alterações em relação ao console XSX
+        <div className="notice">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="section-title flex items-center gap-2 text-vodka-text">
+              <Icon name="spark" className="w-4 h-4 text-vodka-orange" /> Alterações em relação ao console XSX
             </h3>
-            <span className="text-xs font-mono text-vodka-orange">{changedSettings.length} modificados</span>
+            <span className="tag accent">{changedSettings.length} modificados</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {changedSettings.slice(0, 9).map(({ meta, value }) => (
-              <div key={meta.key} className="p-2.5 bg-vodka-darker/60 rounded-lg">
+              <div key={meta.key} className="tile">
                 <div className="text-sm font-medium">{meta.label}</div>
-                <div className="text-xs text-vodka-muted mt-0.5 flex items-center gap-2">
-                  <span className="font-mono">{displayValue(value)}</span>
-                  <span className="text-vodka-muted/60">→</span>
-                  <span className="font-mono text-vodka-muted">{displayValue(getConsoleValue(meta.key))}</span>
+                <div className="text-xs text-vodka-muted mt-1 flex items-center gap-2 font-mono">
+                  <span className="text-vodka-orange">{displayValue(value)}</span>
+                  <span aria-hidden>→</span>
+                  <span>{displayValue(getConsoleValue(meta.key))}</span>
                 </div>
               </div>
             ))}
@@ -183,49 +188,51 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({ config }) => {
       )}
 
       {/* Resumo do perfil */}
-      <div className="card">
-        <h3 className="font-semibold mb-4 flex items-center gap-2">
-          <span aria-hidden>🎯</span> Perfil atual
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs uppercase tracking-wide text-vodka-muted">Perfil detectado</div>
-            <div className="text-lg font-semibold">
+      <section>
+        <div className="section-head">
+          <h2 className="section-title">Perfil atual</h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3">
+          <div className="tile">
+            <div className="field-label">Perfil detectado</div>
+            <div className="text-xl font-extrabold mt-1">
               {config ? (
                 qualityMatch >= totalPresetKeys * 0.7 ? 'Quality' : 'Customizado'
               ) : '—'}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs uppercase tracking-wide text-vodka-muted">Parâmetros</div>
-            <div className="text-lg font-semibold">
+          <div className="tile">
+            <div className="field-label">Parâmetros</div>
+            <div className="text-xl font-extrabold mt-1">
               {config ? Object.keys(config.picture).length + Object.keys(config.untested).length : '—'}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs uppercase tracking-wide text-vodka-muted">Modificados</div>
-            <div className="text-lg font-semibold text-vodka-orange">{changedSettings.length}</div>
+          <div className="tile">
+            <div className="field-label">Modificados</div>
+            <div className="text-xl font-extrabold mt-1 text-vodka-orange">{changedSettings.length}</div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs uppercase tracking-wide text-vodka-muted">Qualidade aplicada</div>
-            <div className="text-lg font-semibold">
-              {qualityMatch}/{totalPresetKeys} <span className="text-xs text-vodka-muted font-normal">chaves do preset</span>
+          <div className="tile">
+            <div className="field-label">Qualidade aplicada</div>
+            <div className="text-xl font-extrabold mt-1">
+              {qualityMatch}/{totalPresetKeys}{' '}
+              <span className="text-xs text-vodka-muted font-medium">chaves do preset</span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Aviso honesto sobre estimativas */}
-      <div className="card border-vodka-borders">
-        <h3 className="font-semibold mb-2 flex items-center gap-2">
-          <span aria-hidden>ℹ️</span> Sobre valores de desempenho
-        </h3>
-        <p className="text-sm text-vodka-muted">
-          As referências de VRAM e frame time apresentadas nas outras telas vêm de
-          análises de benchmark publicadas (perfil RTX 3080 10GB) e são{' '}
-          <strong className="text-vodka-text">estimativas</strong>, não medições do
-          seu hardware. Use-as como orientação.
-        </p>
+      <div className="notice flex items-start gap-2.5">
+        <Icon name="info" className="w-4 h-4 mt-0.5 flex-none text-vodka-orange" />
+        <div>
+          <h3 className="section-title text-vodka-text mb-1">Sobre valores de desempenho</h3>
+          <p className="text-sm text-vodka-muted">
+            As referências de VRAM e frame time apresentadas nas outras telas vêm de
+            análises de benchmark publicadas (perfil RTX 3080 10GB) e são{' '}
+            <strong className="text-vodka-text">estimativas</strong>, não medições do
+            seu hardware. Use-as como orientação.
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -3,6 +3,8 @@
  * Configurações do usuário para o VODKA Graphics Control
  */
 
+import type { ThemePreference } from '@constants/themes';
+
 export interface UserSettings {
   // Caminhos
   vodkaDataPath: string;
@@ -16,7 +18,7 @@ export interface UserSettings {
   backupOnSave: boolean;
 
   // Interface
-  theme: 'dark' | 'light' | 'system';
+  theme: ThemePreference;
   language: 'pt-BR' | 'en-US';
   showHardwareMonitor: boolean;
   hardwareRefreshInterval: number; // ms
@@ -35,7 +37,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   autoBackup: true,
   maxBackups: 50,
   backupOnSave: true,
-  theme: 'dark',
+  theme: 'ember',
   language: 'pt-BR',
   showHardwareMonitor: true,
   hardwareRefreshInterval: 2000,

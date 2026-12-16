@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { SettingsService } from '@services/SettingsService';
+import { Icon } from '@components/Icon';
 
 interface SetupScreenProps {
   onPathSelected: (path: string) => void;
@@ -34,39 +35,60 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ onPathSelected }) => {
   };
 
   return (
-    <div className="flex items-center justify-center h-full w-full bg-vodka-dark absolute inset-0 z-50">
-      <div className="card border-vodka-orange/30 p-8 max-w-lg w-full text-center shadow-2xl">
-        <h2 className="text-2xl font-bold text-white mb-2">Configuração Inicial</h2>
-        <p className="text-vodka-muted mb-6 text-sm">
-          Por favor, selecione ou confirme o arquivo <code className="bg-black/50 px-1.5 py-0.5 rounded text-orange-400">settings.ini</code> do VODKA.
-        </p>
+    <div className="flex-1 flex items-center justify-center animate-fade-in">
+      <div className="max-w-xl w-full">
+        <header className="page-head">
+          <h1 className="page-title">Configuração <b>inicial</b></h1>
+          <p className="page-meta">
+            Selecione ou confirme o arquivo <code>settings.ini</code> do VODKA para começar.
+          </p>
+        </header>
 
-        <div className="mb-6 text-left">
-          <label className="text-xs text-vodka-muted mb-1 block">Arquivo settings.ini:</label>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={selectedPath}
-              onChange={(e) => setSelectedPath(e.target.value)}
-              className="flex-1 bg-black/40 border border-vodka-borders rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-vodka-orange"
-              placeholder="C:\Caminho\Para\settings.ini"
-            />
-            <button
-              onClick={handleSelectFile}
-              className="btn-secondary text-xs px-4"
-            >
-              Selecionar
-            </button>
-          </div>
+        <div className="section-head">
+          <h2 className="section-title">Arquivo settings.ini</h2>
         </div>
 
-        <button
-          onClick={() => selectedPath && onPathSelected(selectedPath)}
-          disabled={!selectedPath}
-          className="btn-primary w-full py-3 font-semibold"
-        >
-          Confirmar e Carregar
-        </button>
+        <div className="py-4 flex flex-col gap-4">
+          <div>
+            <label className="field-label mb-2">Caminho do arquivo</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={selectedPath}
+                onChange={(e) => setSelectedPath(e.target.value)}
+                className="flex-1 input-field font-mono text-sm"
+                placeholder="C:\Caminho\Para\settings.ini"
+              />
+              <button
+                type="button"
+                onClick={handleSelectFile}
+                className="btn-secondary whitespace-nowrap"
+              >
+                <Icon name="folder" />
+                Selecionar
+              </button>
+            </div>
+          </div>
+
+          <div className="notice flex items-start gap-2.5">
+            <Icon name="info" className="w-4 h-4 mt-0.5 flex-none text-vodka-orange" />
+            <span>
+              O arquivo fica normalmente em{' '}
+              <code>%APPDATA%\app.skuza.vodka\data\…\settings.ini</code>.
+              Nada é alterado até você salvar as configurações.
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => selectedPath && onPathSelected(selectedPath)}
+            disabled={!selectedPath}
+            className="btn primary btn-launch w-full"
+          >
+            <Icon name="play" />
+            Confirmar e Carregar
+          </button>
+        </div>
       </div>
     </div>
   );

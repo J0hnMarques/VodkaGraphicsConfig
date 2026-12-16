@@ -7,6 +7,7 @@ import {
   displayValue,
 } from '@types/metadata';
 import { getValue, isChanged } from '@services/configUtils';
+import { Icon } from '@components/Icon';
 
 interface GraphicsPanelProps {
   config: VodkaConfig | null;
@@ -198,20 +199,27 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabeçalho */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Configurações Gráficas</h2>
-          <p className="text-vodka-muted mt-1">
+          <h1 className="page-title">Gráficos</h1>
+          <p className="page-meta">
             Ajuste cada parâmetro individualmente. Alterações em{' '}
             <span className="text-vodka-orange">[picture]</span> aplicam na hora;
             as demais exigem reinício.
           </p>
         </div>
-      </div>
+        <span className="chip" title="Total de parâmetros na aba Gráficos">
+          {SETTINGS_META.length} parâmetros
+        </span>
+      </header>
 
       {/* Barra de pesquisa e filtros */}
-      <div className="card flex flex-col md:flex-row md:items-center gap-3">
+      <div className="flex flex-col md:flex-row md:items-center gap-3">
         <div className="relative flex-1">
+          <Icon
+            name="search"
+            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-vodka-muted pointer-events-none"
+          />
           <input
             type="text"
             placeholder="Buscar por nome, descrição ou identificador…"
@@ -220,9 +228,8 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
             className="input-field w-full pl-9"
             aria-label="Buscar configuração"
           />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-vodka-muted text-sm" aria-hidden>🔍</span>
         </div>
-        <div className="flex items-center gap-2" role="tablist" aria-label="Filtro de configurações">
+        <div className="segmented self-start md:self-auto" role="tablist" aria-label="Filtro de configurações">
           {([
             { key: 'all', label: 'Todas' },
             { key: 'changed', label: `Modificadas (${changedCount})` },
@@ -233,11 +240,7 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                filter === f.key
-                  ? 'bg-vodka-orange text-white font-medium'
-                  : 'bg-vodka-darker text-vodka-muted hover:text-white'
-              }`}
+              className="seg-btn"
             >
               {f.label}
             </button>
@@ -247,37 +250,37 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
 
       {/* Categorias */}
       {visibleCategories.length === 0 ? (
-        <div className="card text-center py-10 text-vodka-muted">
+        <div className="notice text-center py-10 text-vodka-muted">
           Nenhuma configuração encontrada para a busca atual.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {visibleCategories.map(({ cat, items }) => {
             const catMeta = CATEGORIES[cat];
             if (!catMeta) return null;
             const isExpanded = expanded[cat] !== false;
             return (
-              <section key={cat} className="card overflow-hidden">
+              <section key={cat} className="card">
                 <button
-                  className="w-full flex items-center justify-between gap-3 text-left"
+                  className="section-head w-full text-left"
                   onClick={() => toggleSection(cat)}
                   aria-expanded={isExpanded}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xl" aria-hidden>{catMeta.icon}</span>
+                    <span className="tile-icon" aria-hidden>{catMeta.icon}</span>
                     <div className="min-w-0">
-                      <h3 className="font-semibold truncate">{catMeta.title}</h3>
-                      <p className="text-xs text-vodka-muted truncate">{catMeta.hint}</p>
+                      <span className="section-title block truncate">{catMeta.title}</span>
+                      <span className="section-desc block truncate">{catMeta.hint}</span>
                     </div>
                   </div>
                   <span className="flex items-center gap-2 text-xs text-vodka-muted shrink-0">
                     <span className="font-mono">{items.length} itens</span>
-                    <span className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden>▼</span>
+                    <span className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden>▾</span>
                   </span>
                 </button>
 
                 {isExpanded && (
-                  <div className="mt-3 divide-y divide-vodka-borders/60">
+                  <div className="divide-y divide-vodka-borders/60">
                     {items.map(meta => {
                       const value = getValue(config, meta.section, meta.key);
                       const changed = isChanged(config, meta.section, meta.key);
@@ -285,24 +288,18 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
                       return (
                         <div
                           key={meta.key}
-                          className={`py-3 px-1 transition-colors ${
-                            changed ? 'bg-vodka-orange/5' : ''
-                          }`}
+                          className={`gfx-row py-3 px-1 transition-colors ${changed ? 'is-modified' : ''}`}
                         >
                           <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4">
                             {/* Nome + descrição */}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-medium text-sm">{meta.label}</span>
+                                <span className="font-semibold text-sm">{meta.label}</span>
                                 {changed && (
-                                  <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-vodka-orange/15 text-vodka-orange border border-vodka-orange/30">
-                                    Modificado
-                                  </span>
+                                  <span className="tag accent">Modificado</span>
                                 )}
                                 {!meta.applyOnChange && (
-                                  <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-vodka-borders/40 text-vodka-muted" title="Requer reinício do jogo">
-                                    Reinício
-                                  </span>
+                                  <span className="tag" title="Requer reinício do jogo">Reinício</span>
                                 )}
                               </div>
                               <p className="text-xs text-vodka-muted mt-0.5">{meta.description}</p>
@@ -323,14 +320,14 @@ export const GraphicsPanel: React.FC<GraphicsPanelProps> = ({
                             {/* Valores */}
                             <div className="flex items-center gap-3 shrink-0">
                               <div className="text-right">
-                                <div className="text-[10px] uppercase tracking-wide text-vodka-muted">Valor</div>
-                                <div className={`font-mono text-sm ${changed ? 'text-vodka-orange font-semibold' : 'text-vodka-text'}`}>
+                                <div className="field-label whitespace-nowrap">Valor</div>
+                                <div className={`font-mono text-sm whitespace-nowrap ${changed ? 'text-vodka-orange font-semibold' : 'text-vodka-text'}`}>
                                   {displayValue(value)}
                                 </div>
                               </div>
                               <div className="text-right hidden sm:block">
-                                <div className="text-[10px] uppercase tracking-wide text-vodka-muted">Padrão</div>
-                                <div className="font-mono text-sm text-vodka-muted">{defaultText}</div>
+                                <div className="field-label whitespace-nowrap">Padrão</div>
+                                <div className="font-mono text-sm text-vodka-muted whitespace-nowrap">{defaultText}</div>
                               </div>
                               <div className="w-40">
                                 {renderControl(meta, value, meta.section, handleChange)}

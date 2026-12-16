@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon, type IconName } from '@components/Icon';
 
 interface SidebarProps {
   activePanel: string;
@@ -6,13 +7,13 @@ interface SidebarProps {
   hasChanges: boolean;
 }
 
-const panels = [
-  { key: 'overview', label: 'Visão Geral', icon: '📊' },
-  { key: 'launch', label: 'Iniciar Jogo', icon: '🎮' },
-  { key: 'graphics', label: 'Gráficos', icon: '🎨' },
-  { key: 'performance', label: 'Desempenho', icon: '⚡' },
-  { key: 'environment', label: 'Ambiente', icon: '🌐' },
-  { key: 'tools', label: 'Ferramentas', icon: '🛠️' },
+const panels: { key: string; label: string; icon: IconName }[] = [
+  { key: 'overview', label: 'Visão Geral', icon: 'brand' },
+  { key: 'launch', label: 'Iniciar Jogo', icon: 'play' },
+  { key: 'graphics', label: 'Gráficos', icon: 'palette' },
+  { key: 'performance', label: 'Desempenho', icon: 'settings' },
+  { key: 'environment', label: 'Ambiente', icon: 'console' },
+  { key: 'tools', label: 'Ferramentas', icon: 'runtimes' },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -21,66 +22,54 @@ export const Sidebar: React.FC<SidebarProps> = ({
   hasChanges
 }) => {
   return (
-    <aside className="w-64 h-full glass border-r border-vodka-borders flex flex-col">
-      {/* Logo */}
-      <div className="p-4 border-b border-vodka-borders">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl gradient-orange flex items-center justify-center font-bold text-white">
-            V
-          </div>
-          <div>
-            <h2 className="font-semibold text-lg text-gradient">VODKA</h2>
-            <p className="text-xs text-vodka-muted">Graphics Control</p>
-          </div>
-        </div>
+    <aside className="rail" aria-label="Navegação do VODKA Graphics Control">
+      {/* Wordmark */}
+      <div className="wordmark" aria-label="VODKA Graphics Control">
+        <span className="wordmark-name">VODKA</span>
+        <span className="wordmark-by">Graphics Control</span>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 px-3 overflow-y-auto">
-        <ul className="space-y-1">
-          {panels.map((panel) => (
-            <li key={panel.key}>
-              <button
-                onClick={() => onPanelChange(panel.key)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ${
-                  activePanel === panel.key
-                    ? 'bg-vodka-orange/10 border border-vodka-orange/30 text-vodka-orange'
-                    : 'text-vodka-muted hover:bg-vodka-card hover:text-white hover:border-vodka-borders'
-                }`}
-              >
-                <span className="text-lg">{panel.icon}</span>
-                <span className="font-medium">{panel.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {/* Status */}
-        <div className="mt-8 pt-4 border-t border-vodka-borders">
-          <div className="text-xs text-vodka-muted uppercase tracking-wider mb-2">
-            Status
-          </div>
-          <div className="flex items-center gap-2 text-sm text-vodka-muted">
-            <div className="w-2 h-2 rounded-full bg-vodka-borders" />
-            <span>Jogo: não detectado</span>
-          </div>
-        </div>
-
-        {hasChanges && (
-          <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-            <div className="flex items-center gap-2 text-xs text-yellow-400">
-              <span>⚠</span>
-              <span>Alterações pendentes</span>
-            </div>
-          </div>
-        )}
+      <nav className="rail-nav" role="tablist" aria-orientation="vertical" aria-label="Seções">
+        {panels.map((panel) => {
+          const selected = activePanel === panel.key;
+          return (
+            <button
+              key={panel.key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls="panel-canvas"
+              title={panel.label}
+              onClick={() => onPanelChange(panel.key)}
+              className="nav-item"
+            >
+              <Icon name={panel.icon} />
+              <span className="nav-label">{panel.label}</span>
+              {panel.key === 'tools' && hasChanges && (
+                <span className="dot warn" aria-label="Alterações pendentes" />
+              )}
+            </button>
+          );
+        })}
       </nav>
 
-      {/* Footer */}
-      <div className="p-3 border-t border-vodka-borders">
-        <p className="text-xs text-vodka-muted text-center">
-          Desenvolvido para VODKA Port
-        </p>
+      {/* Footer cards */}
+      <div className="rail-footer">
+        <div className={`rail-card ${hasChanges ? 'has-update' : ''}`} role="status">
+          <span className={`dot ${hasChanges ? '' : 'ok'}`} />
+          <span className="rail-card-label">
+            <strong>{hasChanges ? 'Alterações pendentes' : 'Tudo salvo'}</strong>
+            <small>{hasChanges ? 'Salve para aplicar' : 'settings.ini em sincronia'}</small>
+          </span>
+        </div>
+        <div className="rail-card" title="Desenvolvido para VODKA Port">
+          <span className="dot" />
+          <span className="rail-card-label">
+            <strong>VODKA Port</strong>
+            <small>v1.0.0 · Graphics Control</small>
+          </span>
+        </div>
       </div>
     </aside>
   );

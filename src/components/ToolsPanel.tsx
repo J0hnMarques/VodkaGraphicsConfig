@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import type { VodkaConfig } from '@types/config';
 import { ConfigService, BackupInfo } from '@services/ConfigService';
 import { SettingsService } from '@services/SettingsService';
+import { Icon } from '@components/Icon';
 
 interface ToolsPanelProps {
   config: VodkaConfig | null;
@@ -174,52 +175,52 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Ferramentas</h2>
-          <p className="text-vodka-muted mt-1">
+          <h1 className="page-title">Ferramentas</h1>
+          <p className="page-meta">
             Backup, restauração, exportação e diagnóstico
           </p>
         </div>
-      </div>
+      </header>
 
       {/* Quick Actions */}
       <div className="grid gap-4 md:grid-cols-4">
-        <div className="card">
-          <div className="w-10 h-10 rounded-xl bg-vodka-orange/20 flex items-center justify-center mb-3">
-            <span className="text-vodka-orange text-xl">💾</span>
-          </div>
-          <h3 className="font-semibold mb-1">Salvar Alterações</h3>
-          <p className="text-xs text-vodka-muted mb-3">Aplica configuração ao settings.ini</p>
+        <div className="action-card">
+          <span className="tile-icon mb-3" aria-hidden>
+            <Icon name="save" />
+          </span>
+          <h3 className="font-bold mb-1">Salvar Alterações</h3>
+          <p className="text-xs text-vodka-muted mb-3 flex-1">Aplica configuração ao settings.ini</p>
           <button onClick={onSave} className="btn-primary w-full text-sm">
             Salvar Agora
           </button>
         </div>
 
-        <div className="card">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3">
-            <span className="text-blue-400 text-xl">🔄</span>
-          </div>
-          <h3 className="font-semibold mb-1">Recarregar</h3>
-          <p className="text-xs text-vodka-muted mb-3">Recarrega do arquivo original</p>
+        <div className="action-card">
+          <span className="tile-icon mb-3" aria-hidden>
+            <Icon name="refresh" />
+          </span>
+          <h3 className="font-bold mb-1">Recarregar</h3>
+          <p className="text-xs text-vodka-muted mb-3 flex-1">Recarrega do arquivo original</p>
           <button onClick={onReload} className="btn-secondary w-full text-sm">
             Recarregar
           </button>
         </div>
 
-        <div className="card">
-          <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center mb-3">
-            <span className="text-green-400 text-xl">📤</span>
-          </div>
-          <h3 className="font-semibold mb-1">Exportar Config</h3>
-          <p className="text-xs text-vodka-muted mb-3">Salva configuração atual como arquivo</p>
-          <div className="space-y-2">
+        <div className="action-card">
+          <span className="tile-icon mb-3" aria-hidden>
+            <Icon name="upload" />
+          </span>
+          <h3 className="font-bold mb-1">Exportar Config</h3>
+          <p className="text-xs text-vodka-muted mb-3 flex-1">Salva configuração atual como arquivo</p>
+          <div className="space-y-2 mt-auto">
             <select
               value={exportFormat}
               onChange={e => setExportFormat(e.target.value as 'ini' | 'json')}
-              className="input-field text-sm"
+              className="input-field w-full text-sm"
             >
               <option value="ini">INI (formato nativo)</option>
               <option value="json">JSON (para backup/versionamento)</option>
@@ -230,12 +231,12 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
           </div>
         </div>
 
-        <div className="card">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center mb-3">
-            <span className="text-purple-400 text-xl">📥</span>
-          </div>
-          <h3 className="font-semibold mb-1">Importar / Comparar</h3>
-          <p className="text-xs text-vodka-muted mb-3">Carrega arquivo e compara diferenças</p>
+        <div className="action-card">
+          <span className="tile-icon mb-3" aria-hidden>
+            <Icon name="download" />
+          </span>
+          <h3 className="font-bold mb-1">Importar / Comparar</h3>
+          <p className="text-xs text-vodka-muted mb-3 flex-1">Carrega arquivo e compara diferenças</p>
           <button onClick={importConfig} className="btn-secondary w-full text-sm">
             Importar e Comparar
           </button>
@@ -243,11 +244,9 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
       </div>
 
       {/* Backup Management */}
-      <div className="card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold flex items-center gap-2">
-            <span>🗄️</span> Gerenciamento de Backups
-          </h3>
+      <section className="card">
+        <div className="section-head mb-4">
+          <h2 className="section-title">Gerenciamento de Backups</h2>
           <div className="flex gap-2">
             <input
               type="text"
@@ -282,14 +281,14 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
             <p className="text-xs">Backups são criados automaticamente ao salvar</p>
           </div>
         ) : (
-          <div className="space-y-2 max-h-80 overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto">
             {backups.map(backup => (
               <div
                 key={backup.name}
-                className="flex items-center justify-between gap-3 p-3 bg-vodka-darker/50 rounded-lg"
+                className="backup-row"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-green-400 shrink-0" aria-hidden>✓</span>
+                  <Icon name="check" className="w-4 h-4 text-green-400 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-mono text-sm truncate" title={backup.name}>{backup.name}</div>
                     <div className="text-xs text-vodka-muted">
@@ -307,8 +306,9 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
                   </button>
                   <button
                     onClick={() => deleteBackup(backup.path)}
-                    className="text-red-400 hover:text-red-300 text-xs px-2 py-1"
+                    className="btn-danger text-xs"
                   >
+                    <Icon name="trash" />
                     Excluir
                   </button>
                 </div>
@@ -316,17 +316,18 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Config Comparison */}
       {showCompare && compareConfig && (
-        <div className="card border-vodka-orange/30">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold flex items-center gap-2 text-vodka-orange">
-              <span>🔍</span> Comparação de Configuração
-            </h3>
-            <button onClick={() => setShowCompare(false)} className="text-vodka-muted hover:text-white">
-              ✕ Fechar
+        <section className="card">
+          <div className="section-head mb-4">
+            <h2 className="section-title flex items-center gap-2">
+              <Icon name="search" className="w-4 h-4 text-vodka-orange" /> Comparação de Configuração
+            </h2>
+            <button onClick={() => setShowCompare(false)} className="btn ghost sm">
+              <Icon name="close" />
+              Fechar
             </button>
           </div>
 
@@ -394,66 +395,68 @@ export const ToolsPanel: React.FC<ToolsPanelProps> = ({
               <p className="text-xs text-green-400 mt-3 text-center">Configurações idênticas!</p>
             );
           })()}
-        </div>
+        </section>
       )}
 
       {/* Diagnostics */}
-      <div className="card">
-        <h3 className="font-semibold mb-3 flex items-center gap-2">
-          <span>🔬</span> Diagnóstico do Sistema
-        </h3>
+      <section className="card">
+        <div className="section-head mb-3">
+          <h2 className="section-title flex items-center gap-2">
+            <Icon name="cpu" className="w-4 h-4 text-vodka-orange" /> Diagnóstico do Sistema
+          </h2>
+        </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Settings.ini</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Settings.ini</div>
+            <div className="font-mono text-sm mt-1">
               {config ? '✓ Carregado' : '✗ Não encontrado'}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Seções</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Seções</div>
+            <div className="font-mono text-sm mt-1">
               [picture] + [untested] + preservadas
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Configurações Picture</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Configurações Picture</div>
+            <div className="font-mono text-sm mt-1">
               {config ? Object.keys(config.picture).length : 0}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Configurações Untested</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Configurações Untested</div>
+            <div className="font-mono text-sm mt-1">
               {config ? Object.keys(config.untested).length : 0}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Backups Disponíveis</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Backups Disponíveis</div>
+            <div className="font-mono text-sm mt-1">
               {backups.length}
             </div>
           </div>
-          <div className="p-3 bg-vodka-darker/50 rounded-lg">
-            <div className="text-xs text-vodka-muted uppercase tracking-wider">Último Backup</div>
-            <div className="font-mono text-sm">
+          <div className="tile">
+            <div className="field-label">Último Backup</div>
+            <div className="font-mono text-sm mt-1">
               {backups[0] ? formatDate(backups[0].timestamp) : 'Nenhum'}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Danger Zone */}
-      <div className="card border-red-500/30 bg-red-500/5">
-        <h3 className="font-semibold mb-3 flex items-center gap-2 text-red-400">
-          <span>⚠️</span> Zona de Perigo
+      <div className="notice is-error">
+        <h3 className="section-title flex items-center gap-2 text-red-400 mb-3">
+          <Icon name="alert" className="w-4 h-4" /> Zona de Perigo
         </h3>
         <div className="space-y-3 text-sm text-vodka-text">
           <p>As ações abaixo são irreversíveis. Use com cuidado.</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button className="btn-secondary text-sm">
               Resetar para Padrões (Normal Preset)
             </button>
-            <button className="btn-secondary text-sm border-red-500/30 text-red-400 hover:bg-red-500/10">
+            <button className="btn-danger text-sm">
               Limpar Todos os Backups
             </button>
           </div>

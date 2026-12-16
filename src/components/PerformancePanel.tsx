@@ -18,6 +18,8 @@ import {
   VERDICT_STYLE,
 } from '@constants/analise';
 import type { AnaliseGroup, AnaliseLevel, AnalisePreset, AnaliseSetting } from '@constants/analise';
+import { THEME_PRESETS } from '@constants/themes';
+import { Icon } from '@components/Icon';
 
 interface PerformancePanelProps {
   config: VodkaConfig | null;
@@ -264,38 +266,38 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabeçalho */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Desempenho</h2>
-          <p className="text-vodka-muted mt-1">
+          <h1 className="page-title">Desempenho</h1>
+          <p className="page-meta">
             Presets, medições e preferências — tudo baseado na análise das {ANALISE_HEADLINE.tested} configurações.
           </p>
         </div>
-        <div className="flex gap-2 text-xs text-vodka-muted">
-          <span className="px-2 py-1 rounded-lg bg-vodka-card border border-vodka-borders">
+        <div className="flex flex-wrap gap-2 text-xs text-vodka-muted">
+          <span className="tag accent">
             {ANALISE_HEADLINE.visible} com diferença visível
           </span>
-          <span className="px-2 py-1 rounded-lg bg-vodka-card border border-vodka-borders">
+          <span className="tag">
             {ANALISE_HEADLINE.identical} idênticas
           </span>
-          <span className="px-2 py-1 rounded-lg bg-vodka-card border border-vodka-borders">
+          <span className="tag">
             {ANALISE_HEADLINE.other} sem teste conclusivo
           </span>
         </div>
-      </div>
+      </header>
 
       {/* Presets */}
       <div className="grid gap-4 md:grid-cols-3">
         {Object.values(ANALISE_PRESETS).map(preset => (
-          <div key={preset.key} className="card hover:border-vodka-orange/50 transition-colors flex flex-col">
+          <div key={preset.key} className="preset-card">
             <div className="flex items-start justify-between mb-2">
               <div>
-                <h3 className="font-semibold text-lg">{preset.name}</h3>
+                <h3 className="font-bold text-lg">{preset.name}</h3>
                 <p className="text-[10px] uppercase tracking-wide text-vodka-muted mt-1">{preset.subtitle}</p>
               </div>
               <div
                 className={`w-3 h-3 rounded-full ${
-                  preset.key === 'quality' ? 'bg-purple-500' : preset.key === 'normal' ? 'bg-blue-500' : 'bg-green-500'
+                  preset.key === 'quality' ? 'bg-vodka-orange' : preset.key === 'normal' ? 'bg-vodka-muted' : 'bg-green-500'
                 }`}
                 aria-hidden
               />
@@ -304,16 +306,12 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
             <p className="text-xs text-vodka-muted mt-2 mb-3">{preset.description}</p>
 
             <div className="flex flex-wrap gap-2 text-[11px] mb-4">
-              <span className={`px-2 py-0.5 rounded-full border ${
-                preset.avgDeltaMs > 0
-                  ? 'bg-red-500/10 text-red-300 border-red-500/30'
-                  : preset.avgDeltaMs < 0
-                    ? 'bg-green-500/10 text-green-300 border-green-500/30'
-                    : 'bg-vodka-borders/40 text-vodka-muted border-vodka-borders'
+              <span className={`tag ${
+                preset.avgDeltaMs > 0 ? 'danger' : preset.avgDeltaMs < 0 ? 'ok' : ''
               }`}>
                 {preset.avgDeltaMs === 0 ? 'referência de tempo' : `${msAvg(preset.avgDeltaMs)} de média`}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-vodka-borders/40 text-vodka-muted border border-vodka-borders">
+              <span className="tag">
                 {preset.vram.denseCity.toFixed(2).replace('.', ',')} GB em cidade densa
               </span>
             </div>
@@ -330,7 +328,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
 
             <button
               onClick={() => setPreviewKey(preset.key)}
-              className="mt-auto w-full py-2 rounded-lg font-medium transition-all bg-vodka-borders hover:bg-gray-600 text-white"
+              className="btn-secondary mt-auto w-full"
             >
               {preset.key === 'normal' ? 'Restaurar console XSX' : 'Visualizar alterações'}
             </button>
@@ -340,11 +338,11 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
 
       {/* Pré-visualização */}
       {previewKey && (
-        <div className="card border-vodka-orange/40 bg-vodka-orange/5 animate-fade-in">
+        <section className="notice animate-fade-in">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h3 className="font-semibold flex items-center gap-2">
-                <span aria-hidden>🔍</span> Aplicar preset: {ANALISE_PRESETS[previewKey].name}
+              <h3 className="font-bold flex items-center gap-2">
+                <Icon name="search" className="w-4 h-4 text-vodka-orange" /> Aplicar preset: {ANALISE_PRESETS[previewKey].name}
               </h3>
               <p className="text-xs text-vodka-muted mt-1">
                 {previewRows.length === 0
@@ -391,21 +389,23 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
           )}
 
           <p className="text-xs text-vodka-muted mt-3">{ANALISE_PRESETS[previewKey].note}</p>
-        </div>
+        </section>
       )}
 
       {/* Presets lado a lado */}
-      <div className="card">
-        <h3 className="font-semibold mb-1 flex items-center gap-2">
-          <span aria-hidden>📋</span> Presets lado a lado
-        </h3>
-        <p className="text-xs text-vodka-muted mb-4">
+      <section className="card">
+        <div className="section-head mb-2">
+          <h2 className="section-title flex items-center gap-2">
+            <Icon name="runtimes" className="w-4 h-4 text-vodka-orange" /> Presets lado a lado
+          </h2>
+        </div>
+        <p className="text-xs text-vodka-muted mt-2 mb-4">
           As {Object.keys(ANALISE_PRESETS.quality.settings).length} chaves que mudam entre os presets. O que não está aqui fica no
           valor do console em todos eles. Compare com o que está no seu arquivo hoje.
         </p>
         <div className="overflow-x-auto max-h-96">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-vodka-card">
+            <thead className="sticky top-0 bg-vodka-dark">
               <tr className="text-left text-vodka-muted border-b border-vodka-borders">
                 <th className="pb-2 font-medium">Configuração</th>
                 <th className="pb-2 font-medium text-center">No seu arquivo</th>
@@ -450,20 +450,20 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         <p className="text-[11px] text-vodka-muted mt-3">
           Laranja = valor igual ao do seu arquivo. As três últimas colunas vêm da tabela de presets do teste.
         </p>
-      </div>
+      </section>
 
       {/* Benchmarks */}
-      <div className="card">
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <section className="card">
+        <div className="section-head mb-4">
           <div>
-            <h3 className="font-semibold flex items-center gap-2">
-              <span aria-hidden>📊</span> Tempo de quadro medido
-            </h3>
+            <h2 className="section-title flex items-center gap-2">
+              <Icon name="gpu" className="w-4 h-4 text-vodka-orange" /> Tempo de quadro medido
+            </h2>
             <p className="text-xs text-vodka-muted mt-1">
               RTX 3080 10 GB, 4K, GPU a 95–99%. Δ em relação ao Normal — não é medição do seu PC.
             </p>
           </div>
-          <span className="text-[11px] px-2 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30">
+          <span className="tag warn">
             Cena a cena, com 2 execuções por preset
           </span>
         </div>
@@ -518,34 +518,34 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         </div>
 
         <div className="mt-4 pt-4 border-t border-vodka-borders">
-          <h4 className="text-sm font-medium mb-2">Teste de resistência (25 min, lod_scale 1.5)</h4>
+          <h4 className="field-label mb-2">Teste de resistência (25 min, lod_scale 1.5)</h4>
           <ul className="space-y-1 text-xs text-vodka-muted list-disc list-inside">
             {ANALISE_ENDURANCE.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
         </div>
-      </div>
+      </section>
 
       {/* Armadilhas */}
       {settings.showVramWarnings && (
-        <div className="card border-amber-500/30 bg-amber-500/5">
-          <h3 className="font-semibold mb-1 flex items-center gap-2 text-amber-400">
-            <span aria-hidden>⚠️</span> Armadilhas medidas
-          </h3>
-          <p className="text-xs text-vodka-muted mb-4">
-            Custo alto por nada, ou configurações quebradas no port. Todas já ficam no valor do console nos presets acima.
-          </p>
-          <div className="grid gap-3 md:grid-cols-2">
+        <section className="notice is-warn">
+          <div className="section-head mb-2" style={{ borderBottom: 0, paddingBottom: 0 }}>
+            <div>
+              <h2 className="section-title flex items-center gap-2 text-amber-400">
+                <Icon name="alert" className="w-4 h-4" /> Armadilhas medidas
+              </h2>
+              <p className="text-xs text-vodka-muted mt-1">
+                Custo alto por nada, ou configurações quebradas no port. Todas já ficam no valor do console nos presets acima.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 mt-3">
             {ANALISE_TRAPS.map(trap => (
-              <div key={trap.key} className="p-3 bg-vodka-darker/50 rounded-lg">
+              <div key={trap.key} className="tile">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`px-1.5 py-0.5 rounded border text-[10px] ${
-                    trap.kind === 'quebrado'
-                      ? 'bg-red-500/15 text-red-300 border-red-500/30'
-                      : trap.kind === 'vram'
-                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                        : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                  <span className={`tag ${
+                    trap.kind === 'quebrado' ? 'danger' : trap.kind === 'vram' ? 'warn' : 'accent'
                   }`}>
                     {trap.kind === 'quebrado' ? 'quebrado' : trap.kind === 'vram' ? 'VRAM' : 'tempo de quadro'}
                   </span>
@@ -555,16 +555,16 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Explorador da análise */}
-      <div className="card">
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+      <section className="card">
+        <div className="section-head mb-3">
           <div>
-            <h3 className="font-semibold flex items-center gap-2">
-              <span aria-hidden>🔬</span> Análise configuração por configuração
-            </h3>
+            <h2 className="section-title flex items-center gap-2">
+              <Icon name="search" className="w-4 h-4 text-vodka-orange" /> Análise configuração por configuração
+            </h2>
             <p className="text-xs text-vodka-muted mt-1">
               {ANALISE_HEADLINE.tested} configurações testadas: custo por nível, VRAM e recomendação de cada preset.
             </p>
@@ -578,26 +578,22 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
           />
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-3">
+        <div className="segmented flex-wrap mb-3" role="tablist" aria-label="Grupos de configuração">
           <button
+            role="tab"
+            aria-selected={group === 'all'}
             onClick={() => setGroup('all')}
-            className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
-              group === 'all'
-                ? 'bg-vodka-orange/10 border-vodka-orange/40 text-vodka-orange'
-                : 'border-vodka-borders text-vodka-muted hover:text-white'
-            }`}
+            className="seg-btn"
           >
             Todas ({groupCounts.all})
           </button>
           {presentGroups.map(g => (
             <button
               key={g}
+              role="tab"
+              aria-selected={group === g}
               onClick={() => setGroup(g)}
-              className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
-                group === g
-                  ? 'bg-vodka-orange/10 border-vodka-orange/40 text-vodka-orange'
-                  : 'border-vodka-borders text-vodka-muted hover:text-white'
-              }`}
+              className="seg-btn"
             >
               {GROUP_LABEL[g].icon} {GROUP_LABEL[g].title} ({groupCounts[g] ?? 0})
             </button>
@@ -616,12 +612,12 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
               <div key={item.key} className="border-b border-vodka-borders/40">
                 <button
                   onClick={() => setExpanded(isOpen ? null : item.key)}
-                  className="w-full flex flex-wrap items-center gap-2 py-2.5 text-left hover:bg-vodka-card/40 rounded px-1"
+                  className="w-full flex flex-wrap items-center gap-2 py-2.5 text-left hover:bg-vodka-card/40 rounded px-1 transition-colors"
                 >
                   <span className={`text-[10px] ${isOpen ? 'text-vodka-orange' : 'text-vodka-muted'}`}>
                     {isOpen ? '▾' : '▸'}
                   </span>
-                  <span className="font-medium flex-1 min-w-[12rem]">{meta?.label ?? item.key}</span>
+                  <span className="font-semibold flex-1 min-w-[12rem]">{meta?.label ?? item.key}</span>
                   <span className="flex flex-wrap items-center gap-1">
                     <VerdictBadge verdict={item.verdict} />
                     {item.flags.map(flag => (
@@ -653,7 +649,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                         <button
                           key={presetKey}
                           onClick={() => applySingle(item.key, item.recommended[presetKey])}
-                          className="px-2 py-1 rounded-lg border border-vodka-borders hover:border-vodka-orange/50 hover:text-white text-vodka-muted font-mono transition-colors"
+                          className="btn-secondary sm font-mono"
                           title={`Aplicar o valor do preset ${ANALISE_PRESETS[presetKey].name}`}
                         >
                           {ANALISE_PRESETS[presetKey].name.split(' ')[0]}: {item.recommended[presetKey]}
@@ -681,34 +677,36 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
           Δ = média das medições ao vivo, reinício e corrida de câmera contra o valor do console. Números com “?” foram
           descartados na análise por serem implausíveis.
         </p>
-      </div>
+      </section>
 
       {/* Monitor de hardware */}
       {settings.showHardwareMonitor && hardwareInfo && (
         <section className="card">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="font-semibold text-gradient">Monitoramento de hardware</h3>
-            <label className="flex items-center gap-2 text-sm text-vodka-muted">
-              <input
-                type="checkbox"
-                checked={settings.showHardwareMonitor}
-                onChange={e => changeSetting('showHardwareMonitor', e.target.checked)}
-                className="w-4 h-4 accent-vodka-orange rounded"
-              />
+          <div className="section-head mb-5">
+            <h2 className="section-title flex items-center gap-2">
+              <Icon name="cpu" className="w-4 h-4 text-vodka-orange" /> Monitoramento de hardware
+            </h2>
+            <label className="flex items-center gap-2 text-sm text-vodka-muted cursor-pointer">
+              <span className="switch" style={{ height: 24 }}>
+                <input
+                  type="checkbox"
+                  checked={settings.showHardwareMonitor}
+                  onChange={e => changeSetting('showHardwareMonitor', e.target.checked)}
+                />
+                <span className="switch-track" />
+              </span>
               Mostrar monitor
             </label>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="card-inner p-5 bg-gradient-to-br from-vodka-orange/10 to-vodka-orange/5 border-vodka-orange/20">
+            <div className="card-inner">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg gradient-orange flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                <div className="tile-icon">
+                  <Icon name="gpu" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white">{hardwareInfo.gpuName}</p>
+                  <p className="font-bold text-vodka-text">{hardwareInfo.gpuName}</p>
                   <p className="text-xs text-vodka-muted">GPU</p>
                 </div>
               </div>
@@ -717,13 +715,13 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-vodka-muted">VRAM</span>
-                    <span className="text-white font-medium">
+                    <span className="text-vodka-text font-semibold">
                       {formatBytes(hardwareInfo.vramUsed)} / {formatBytes(hardwareInfo.vramTotal)}
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-vodka-borders rounded-full overflow-hidden">
+                  <div className="progress-track">
                     <div
-                      className="h-full gradient-orange rounded-full transition-all duration-300"
+                      className="progress-fill"
                       style={{ width: `${usagePercent(hardwareInfo.vramUsed, hardwareInfo.vramTotal)}%` }}
                     />
                   </div>
@@ -732,13 +730,13 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-vodka-muted">Memória GPU total</span>
-                    <span className="text-white font-medium">
+                    <span className="text-vodka-text font-semibold">
                       {formatBytes(hardwareInfo.gpuMemoryUsed)} / {formatBytes(hardwareInfo.gpuMemoryTotal)}
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-vodka-borders rounded-full overflow-hidden">
+                  <div className="progress-track">
                     <div
-                      className="h-full gradient-orange rounded-full transition-all duration-300"
+                      className="progress-fill"
                       style={{ width: `${usagePercent(hardwareInfo.gpuMemoryUsed, hardwareInfo.gpuMemoryTotal)}%` }}
                     />
                   </div>
@@ -746,24 +744,22 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
 
                 <div className="flex justify-between text-sm">
                   <span className="text-vodka-muted">Utilização</span>
-                  <span className="text-white font-semibold">{hardwareInfo.gpuUtilization}%</span>
+                  <span className="text-vodka-text font-bold">{hardwareInfo.gpuUtilization}%</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-vodka-muted">Temperatura</span>
-                  <span className="text-white font-semibold">{hardwareInfo.gpuTemperature}°C</span>
+                  <span className="text-vodka-text font-bold">{hardwareInfo.gpuTemperature}°C</span>
                 </div>
               </div>
             </div>
 
-            <div className="card-inner p-5 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+            <div className="card-inner">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                  </svg>
+                <div className="tile-icon">
+                  <Icon name="cpu" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white">{hardwareInfo.cpuName}</p>
+                  <p className="font-bold text-vodka-text">{hardwareInfo.cpuName}</p>
                   <p className="text-xs text-vodka-muted">{hardwareInfo.cpuCores}C / {hardwareInfo.cpuThreads}T</p>
                 </div>
               </div>
@@ -772,31 +768,29 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-vodka-muted">Utilização</span>
-                    <span className="text-white font-medium">{hardwareInfo.cpuUtilization}%</span>
+                    <span className="text-vodka-text font-semibold">{hardwareInfo.cpuUtilization}%</span>
                   </div>
-                  <div className="w-full h-2 bg-vodka-borders rounded-full overflow-hidden">
+                  <div className="progress-track">
                     <div
-                      className="h-full bg-blue-500 rounded-full transition-all duration-300"
+                      className="progress-fill"
                       style={{ width: `${hardwareInfo.cpuUtilization}%` }}
                     />
                   </div>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-vodka-muted">Temperatura</span>
-                  <span className="text-white font-semibold">{hardwareInfo.cpuTemperature}°C</span>
+                  <span className="text-vodka-text font-bold">{hardwareInfo.cpuTemperature}°C</span>
                 </div>
               </div>
             </div>
 
-            <div className="card-inner p-5 bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
+            <div className="card-inner">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-                  </svg>
+                <div className="tile-icon">
+                  <Icon name="ram" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white">Memória RAM</p>
+                  <p className="font-bold text-vodka-text">Memória RAM</p>
                   <p className="text-xs text-vodka-muted">Sistema</p>
                 </div>
               </div>
@@ -805,20 +799,20 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-vodka-muted">RAM usada</span>
-                    <span className="text-white font-medium">
+                    <span className="text-vodka-text font-semibold">
                       {formatBytes(hardwareInfo.ramUsed)} / {formatBytes(hardwareInfo.ramTotal)}
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-vodka-borders rounded-full overflow-hidden">
+                  <div className="progress-track">
                     <div
-                      className="h-full bg-green-500 rounded-full transition-all duration-300"
+                      className="progress-fill"
                       style={{ width: `${usagePercent(hardwareInfo.ramUsed, hardwareInfo.ramTotal)}%` }}
                     />
                   </div>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-vodka-muted">Disponível</span>
-                  <span className="text-white font-semibold">{formatBytes(hardwareInfo.ramFree)}</span>
+                  <span className="text-vodka-text font-bold">{formatBytes(hardwareInfo.ramFree)}</span>
                 </div>
               </div>
             </div>
@@ -834,13 +828,13 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
       <section className="card">
         <button
           onClick={() => setShowPrefs(v => !v)}
-          className="w-full flex items-center justify-between gap-3 text-left"
+          className="section-head w-full text-left"
         >
           <div>
-            <h3 className="font-semibold flex items-center gap-2">
-              <span aria-hidden>⚙️</span> Preferências do aplicativo
-            </h3>
-            <p className="text-xs text-vodka-muted mt-1">
+            <h2 className="section-title flex items-center gap-2">
+              <Icon name="settings" className="w-4 h-4 text-vodka-orange" /> Preferências do aplicativo
+            </h2>
+            <p className="section-desc mt-1">
               Caminho do settings.ini, backups, aparência e reset — não alteram o jogo até você salvar.
             </p>
           </div>
@@ -852,7 +846,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         {showPrefs && (
           <div className="mt-5 space-y-5 animate-fade-in">
             <div>
-              <label className="block text-sm font-medium text-vodka-muted mb-2">Arquivo settings.ini</label>
+              <label className="field-label mb-2">Arquivo settings.ini</label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -879,28 +873,28 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-vodka-muted mb-2">Nome do arquivo de configuração</label>
+                <label className="field-label mb-2">Nome do arquivo de configuração</label>
                 <input
                   type="text"
                   value={settings.settingsFileName}
                   onChange={e => changeSetting('settingsFileName', e.target.value)}
-                  className="input-field font-mono text-sm"
+                  className="input-field font-mono text-sm w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-vodka-muted mb-2">Pasta de backups</label>
+                <label className="field-label mb-2">Pasta de backups</label>
                 <input
                   type="text"
                   value={settings.backupDirName}
                   onChange={e => changeSetting('backupDirName', e.target.value)}
-                  className="input-field font-mono text-sm"
+                  className="input-field font-mono text-sm w-full"
                 />
               </div>
             </div>
 
             <div className="pt-4 border-t border-vodka-borders">
-              <h4 className="text-sm font-medium text-vodka-muted mb-3">Opções de backup</h4>
-              <div className="grid gap-3 md:grid-cols-2">
+              <h3 className="section-title mb-1">Opções de backup</h3>
+              <div className="grid gap-x-6 md:grid-cols-2">
                 {(
                   [
                     ['autoBackup', 'Backup automático ao salvar'],
@@ -910,21 +904,23 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                     ['autoLoadOnStart', 'Carregar configuração ao iniciar'],
                   ] as [keyof UserSettings, string][]
                 ).map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(settings[key])}
-                      onChange={e => changeSetting(key, e.target.checked)}
-                      className="w-4 h-4 accent-vodka-orange rounded"
-                    />
-                    <span className="text-sm">{label}</span>
+                  <label key={key} className="toggle-row">
+                    <span className="setting-label">{label}</span>
+                    <span className="switch">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(settings[key])}
+                        onChange={e => changeSetting(key, e.target.checked)}
+                      />
+                      <span className="switch-track" />
+                    </span>
                   </label>
                 ))}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-vodka-muted mb-2">Máximo de backups</label>
+                  <label className="field-label mb-2">Máximo de backups</label>
                   <input
                     type="number"
                     min="1"
@@ -935,7 +931,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-vodka-muted mb-2">Intervalo do monitor (ms)</label>
+                  <label className="field-label mb-2">Intervalo do monitor (ms)</label>
                   <input
                     type="number"
                     min="500"
@@ -949,21 +945,40 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
               </div>
             </div>
 
+            <div className="pt-4 border-t border-vodka-borders">
+              <label className="field-label mb-2">Tema</label>
+              <div className="theme-presets" role="group" aria-label="Tema da interface">
+                {THEME_PRESETS.map(preset => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => changeSetting('theme', preset.id)}
+                    aria-pressed={settings.theme === preset.id}
+                    className="theme-chip"
+                  >
+                    <span className="theme-chip-dots" aria-hidden>
+                      {preset.swatch.map((color, index) => (
+                        <span key={index} style={{ background: color }} />
+                      ))}
+                    </span>
+                    {preset.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => changeSetting('theme', 'system')}
+                  aria-pressed={settings.theme === 'system'}
+                  className="theme-chip"
+                >
+                  <Icon name="settings" className="w-4 h-4" />
+                  Sistema
+                </button>
+              </div>
+            </div>
+
             <div className="pt-4 border-t border-vodka-borders grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-vodka-muted mb-2">Tema</label>
-                <select
-                  value={settings.theme}
-                  onChange={e => changeSetting('theme', e.target.value as UserSettings['theme'])}
-                  className="input-field"
-                >
-                  <option value="dark">Escuro</option>
-                  <option value="light">Claro</option>
-                  <option value="system">Sistema</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-vodka-muted mb-2">Idioma</label>
+                <label className="field-label mb-2">Idioma</label>
                 <select
                   value={settings.language}
                   onChange={e => changeSetting('language', e.target.value as UserSettings['language'])}
@@ -977,7 +992,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
 
             <div className="pt-4 border-t border-red-500/20 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-medium text-red-400">Resetar preferências do aplicativo</p>
+                <p className="font-semibold text-red-400">Resetar preferências do aplicativo</p>
                 <p className="text-xs text-vodka-muted">
                   Volta tema, caminhos e backups ao padrão. Não toca no settings.ini do jogo.
                 </p>

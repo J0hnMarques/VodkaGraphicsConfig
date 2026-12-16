@@ -22,6 +22,7 @@ export class SettingsService {
       const current = this.getSettings();
       const updated = { ...current, ...settings };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('vodka-settings-changed', { detail: updated }));
       return updated;
     } catch (e) {
       console.error('Erro ao salvar configurações:', e);

@@ -1,13 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="ember">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VODKA Graphics Control</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      // Evita flash de tema: aplica o preset salvo antes do primeiro paint.
+      try {
+        var raw = localStorage.getItem('vodka-graphics-control-settings');
+        var pref = raw ? JSON.parse(raw).theme : 'ember';
+        var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var map = { dark: 'ember', light: 'paper', system: light ? 'paper' : 'ember' };
+        var ids = ['ember', 'obsidian', 'paper', 'zinc', 'chalk', 'ink'];
+        document.documentElement.dataset.theme = map[pref] || (ids.indexOf(pref) >= 0 ? pref : 'ember');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

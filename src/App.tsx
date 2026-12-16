@@ -7,8 +7,10 @@ import { EnvironmentPanel } from '@components/EnvironmentPanel';
 import { LaunchPanel } from '@components/LaunchPanel';
 import { ToolsPanel } from '@components/ToolsPanel';
 import { SetupScreen } from '@components/SetupScreen';
+import { Icon } from '@components/Icon';
 import { ConfigService } from '@services/ConfigService';
 import { SettingsService } from '@services/SettingsService';
+import { applyTheme, watchSystemTheme } from '@utils/theme';
 import type { VodkaConfig } from '@types/config';
 
 type PanelKey = 'overview' | 'launch' | 'graphics' | 'performance' | 'environment' | 'tools';
@@ -21,6 +23,24 @@ const App: React.FC = () => {
   const [hasChanges, setHasChanges] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  const showToast = useCallback((message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  // Tema: aplica o preset salvo e reage a mudanças feitas nas preferências/sistema.
+  useEffect(() => {
+    const syncTheme = () => applyTheme(SettingsService.getSettings().theme);
+    syncTheme();
+    const onSettingsChanged = () => syncTheme();
+    window.addEventListener('vodka-settings-changed', onSettingsChanged);
+    const unwatchSystem = watchSystemTheme(syncTheme);
+    return () => {
+      window.removeEventListener('vodka-settings-changed', onSettingsChanged);
+      unwatchSystem();
+    };
+  }, []);
 
   const loadConfig = useCallback(async (path: string) => {
     try {
@@ -55,11 +75,16 @@ const App: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
   const handlePathSelected = async (path: string) => {
     await loadConfig(path);
   };
+
+  const reloadConfig = useCallback(() => {
+    const path = SettingsService.getSettingsFilePath();
+    if (path) void loadConfig(path);
+  }, [loadConfig]);
 
   const saveConfig = useCallback(async () => {
     if (!config) return;
@@ -77,12 +102,7 @@ const App: React.FC = () => {
     } finally {
       setSaving(false);
     }
-  }, [config]);
-
-  const showToast = useCallback((message: string, type: 'success' | 'error') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  }, []);
+  }, [config, showToast]);
 
   const updatePictureConfig = useCallback((key: string, value: any) => {
     if (!config) return;
@@ -117,129 +137,125 @@ const App: React.FC = () => {
     }
   }, [loadConfig]);
 
+  const statusDot = saving || loading ? 'live' : hasChanges ? 'warn' : config ? 'ok' : '';
+  const statusText = loading
+    ? 'Carregando configuração…'
+    : saving
+      ? 'Salvando…'
+      : hasChanges
+        ? 'Alterações não salvas'
+        : config
+          ? 'Configuração salva'
+          : 'Nenhuma configuração carregada';
+
   return (
-    <div className="h-screen w-screen flex overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar
-        activePanel={activePanel}
-        onPanelChange={(panel) => setActivePanel(panel as PanelKey)}
-        hasChanges={hasChanges}
-      />
+    <div className="app-frame">
+      <div className="shell">
+        <Sidebar
+          activePanel={activePanel}
+          onPanelChange={(panel) => setActivePanel(panel as PanelKey)}
+          hasChanges={hasChanges}
+        />
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <header className="glass border-b border-vodka-borders px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-semibold text-gradient">
-              VODKA Graphics Control
-            </h1>
-            <p className="text-xs text-vodka-muted mt-0.5">
-              Versão 1.0.0 • Port VODKA GTA 6
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {hasChanges && (
-              <span className="px-2 py-1 text-xs bg-yellow-500/20 text-yellow-400 rounded-full animate-pulse-slow">
-                Alterações não salvas
-              </span>
-            )}
-
-            <button
-              onClick={() => {
-                const path = SettingsService.getSettingsFilePath();
-                if (path) loadConfig(path);
-              }}
-              disabled={loading || saving}
-              className="btn-secondary text-sm"
-            >
-              {loading ? 'Carregando...' : 'Recarregar'}
-            </button>
-
-            <button
-              onClick={saveConfig}
-              disabled={saving || !hasChanges || !config}
-              className={`btn-primary text-sm ${!hasChanges || !config ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              {saving ? 'Salvando...' : 'Salvar Alterações'}
-            </button>
-          </div>
-        </header>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-auto p-6">
-          {loading ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="animate-spin w-8 h-8 border-2 border-vodka-orange border-t-transparent rounded-full" />
+        <div className="workspace">
+          <main className="canvas" id="panel-canvas">
+            <div className="canvas-inner">
+              {loading ? (
+                <div className="flex-1 flex items-center justify-center">
+                  <div className="spinner" role="status" aria-label="Carregando" />
+                </div>
+              ) : !config ? (
+                <SetupScreen onPathSelected={handlePathSelected} />
+              ) : error && !hasChanges ? (
+                <div className="flex-1 flex items-center justify-center">
+                  <div className="notice is-error max-w-md flex flex-col gap-3">
+                    <div className="font-bold text-base">Erro ao carregar configuração</div>
+                    <p>{error}</p>
+                    <div>
+                      <button onClick={reloadConfig} className="btn">
+                        Tentar Novamente
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="animate-fade-in" role="tabpanel">
+                  {activePanel === 'overview' && (
+                    <OverviewPanel config={config} />
+                  )}
+                  {activePanel === 'launch' && (
+                    <LaunchPanel />
+                  )}
+                  {activePanel === 'graphics' && (
+                    <GraphicsPanel
+                      config={config}
+                      onPictureChange={updatePictureConfig}
+                      onUntestedChange={updateUntestedConfig}
+                    />
+                  )}
+                  {activePanel === 'performance' && (
+                    <PerformancePanel
+                      config={config}
+                      onPictureChange={updatePictureConfig}
+                      onUntestedChange={updateUntestedConfig}
+                    />
+                  )}
+                  {activePanel === 'environment' && (
+                    <EnvironmentPanel />
+                  )}
+                  {activePanel === 'tools' && (
+                    <ToolsPanel
+                      config={config}
+                      onSave={saveConfig}
+                      onReload={async () => {
+                        const path = SettingsService.getSettingsFilePath();
+                        if (path) await loadConfig(path);
+                      }}
+                    />
+                  )}
+                </div>
+              )}
             </div>
-          ) : !config ? (
-            <SetupScreen onPathSelected={handlePathSelected} />
-          ) : error ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="card border-red-500/30 p-8 max-w-md text-center">
-                <div className="text-red-400 text-lg font-semibold mb-2">Erro</div>
-                <p className="text-vodka-muted">{error}</p>
-                <button onClick={() => {
-                  const path = SettingsService.getSettingsFilePath();
-                  if (path) loadConfig(path);
-                }} className="btn-primary mt-4">
-                  Tentar Novamente
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="animate-fade-in max-w-7xl mx-auto">
-                {activePanel === 'overview' && (
-                  <OverviewPanel config={config} />
-                )}
-                {activePanel === 'launch' && (
-                  <LaunchPanel />
-                )}
-                {activePanel === 'graphics' && (
-                  <GraphicsPanel
-                    config={config}
-                    onPictureChange={updatePictureConfig}
-                    onUntestedChange={updateUntestedConfig}
-                  />
-                )}
-                {activePanel === 'performance' && (
-                  <PerformancePanel
-                    config={config}
-                    onPictureChange={updatePictureConfig}
-                    onUntestedChange={updateUntestedConfig}
-                  />
-                )}
-                {activePanel === 'environment' && (
-                  <EnvironmentPanel />
-                )}
-                {activePanel === 'tools' && (
-                  <ToolsPanel
-                    config={config}
-                    onSave={saveConfig}
-                    onReload={async () => {
-                      const path = SettingsService.getSettingsFilePath();
-                      if (path) await loadConfig(path);
-                    }}
-                  />
-                )}
-              </div>
-            </>
-          )}
+          </main>
         </div>
+      </div>
 
-        {/* Toast Notification */}
-        {toast && (
-          <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg animate-slide-up ${
-            toast.type === 'success'
-              ? 'bg-green-500/20 border border-green-500/30 text-green-400'
-              : 'bg-red-500/20 border border-red-500/30 text-red-400'
-          }`}>
-            {toast.message}
-          </div>
-        )}
-      </main>
+      {/* Footer action bar */}
+      <footer className="actionbar">
+        <div className="foot-status" role="status">
+          <span className={`dot ${statusDot}`} />
+          <span className="rail-status-text">{statusText}</span>
+        </div>
+        <button
+          type="button"
+          onClick={reloadConfig}
+          disabled={loading || saving || !config}
+          className="btn ghost"
+        >
+          <Icon name="refresh" />
+          {loading ? 'Carregando...' : 'Recarregar'}
+        </button>
+        <button
+          type="button"
+          onClick={saveConfig}
+          disabled={saving || !hasChanges || !config}
+          className="btn primary btn-launch"
+        >
+          <Icon name="save" />
+          {saving ? 'Salvando...' : 'Salvar Alterações'}
+        </button>
+      </footer>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          className={`toast animate-slide-up ${toast.type === 'error' ? 'is-error' : 'is-success'}`}
+          role="status"
+        >
+          <span className="dot" />
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 };

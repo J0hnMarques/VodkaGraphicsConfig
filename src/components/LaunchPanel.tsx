@@ -7,6 +7,7 @@ import {
   type GameStatusEvent,
 } from '@services/LaunchService';
 import { EnvOverrides } from '@services/EnvOverrides';
+import { Icon, type IconName } from '@components/Icon';
 
 const CONSOLES = ['series-s', 'series-x'];
 const RESOLUTIONS = [
@@ -208,12 +209,14 @@ export const LaunchPanel: React.FC = () => {
 
   const time = new Date().toLocaleTimeString('pt-BR');
 
-  const section = (title: string, icon: string, hint: string) => (
-    <div className="mb-1">
-      <h3 className="font-semibold flex items-center gap-2 text-sm">
-        <span aria-hidden>{icon}</span> {title}
-      </h3>
-      <p className="text-xs text-vodka-muted mb-2">{hint}</p>
+  const section = (title: string, icon: IconName, hint: string) => (
+    <div className="section-head mb-3">
+      <div className="min-w-0">
+        <h2 className="section-title flex items-center gap-2">
+          <Icon name={icon} className="w-4 h-4 text-vodka-orange" /> {title}
+        </h2>
+        <p className="text-xs text-vodka-muted mt-0.5">{hint}</p>
+      </div>
     </div>
   );
 
@@ -223,12 +226,12 @@ export const LaunchPanel: React.FC = () => {
     options: string[],
     onChange: (v: string) => void,
   ) => (
-    <label className="flex flex-col gap-1 text-xs">
-      <span className="text-vodka-muted uppercase tracking-wide">{label}</span>
+    <label className="flex flex-col gap-1">
+      <span className="field-label">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="input-field text-sm"
+        className="input-field w-full text-sm"
       >
         {options.map((o) => (
           <option key={o} value={o}>
@@ -246,8 +249,8 @@ export const LaunchPanel: React.FC = () => {
     placeholder: string,
     step = 1,
   ) => (
-    <label className="flex flex-col gap-1 text-xs">
-      <span className="text-vodka-muted uppercase tracking-wide">{label}</span>
+    <label className="flex flex-col gap-1">
+      <span className="field-label">{label}</span>
       <input
         type="number"
         value={value ?? ''}
@@ -258,7 +261,7 @@ export const LaunchPanel: React.FC = () => {
           const v = e.target.value;
           onChange(v === '' ? null : Number(v));
         }}
-        className="input-field text-sm"
+        className="input-field w-full text-sm"
       />
     </label>
   );
@@ -269,67 +272,62 @@ export const LaunchPanel: React.FC = () => {
     onChange: (v: boolean) => void,
     hint?: string,
   ) => (
-    <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-vodka-darker/50 hover:bg-vodka-darker/70 transition-colors cursor-pointer">
+    <label className="toggle-row">
       <div>
-        <div className="text-sm font-medium">{label}</div>
-        {hint && <div className="text-xs text-vodka-muted">{hint}</div>}
+        <div className="setting-label">{label}</div>
+        {hint && <div className="setting-desc">{hint}</div>}
       </div>
-      <input
-        type="checkbox"
-        checked={value}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 accent-vodka-orange"
-      />
+      <span className="switch">
+        <input
+          type="checkbox"
+          checked={value}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="switch-track" />
+      </span>
     </label>
   );
 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Iniciar Jogo</h2>
-          <p className="text-vodka-muted mt-1">
+          <h1 className="page-title">Iniciar <b>Jogo</b></h1>
+          <p className="page-meta">
             Lança o jogo exatamente como o launcher oficial do VODKA — sem abrir a GUI dele.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${
-              running
-                ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-                : 'bg-vodka-card text-vodka-muted border border-vodka-borders'
-            }`}
-          >
-            <span className={`w-2 h-2 rounded-full ${running ? 'bg-green-400 animate-pulse-slow' : 'bg-vodka-borders'}`} />
-            {running ? `Rodando (PID ${currentPid ?? '?'})` : 'Parado'}
-          </span>
-        </div>
-      </div>
+        <span className="chip">
+          <span className={`dot ${running ? 'ok live' : ''}`} />
+          {running ? `Rodando (PID ${currentPid ?? '?'})` : 'Parado'}
+        </span>
+      </header>
 
       {detecting ? (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin w-8 h-8 border-2 border-vodka-orange border-t-transparent rounded-full" />
+          <div className="spinner" role="status" aria-label="Detectando ambiente" />
         </div>
       ) : !env?.found ? (
-        <div className="card border-red-500/30 p-6 text-center">
-          <div className="text-red-400 text-lg font-semibold mb-2">Ambiente VODKA não encontrado</div>
+        <div className="notice is-error flex flex-col items-start gap-3">
+          <div className="text-red-400 text-lg font-bold">Ambiente VODKA não encontrado</div>
           <p className="text-vodka-muted text-sm">
-            Não foi possível localizar o <code className="bg-black/50 px-1.5 py-0.5 rounded">launcher-config.json</code>{' '}
-            do launcher oficial (em <code className="bg-black/50 px-1.5 py-0.5 rounded">%APPDATA%\app.skuza.vodka</code>).
+            Não foi possível localizar o <code>launcher-config.json</code>{' '}
+            do launcher oficial (em <code>%APPDATA%\app.skuza.vodka</code>).
             Verifique se o VODKA já foi configurado pelo menos uma vez.
           </p>
-          <button onClick={loadEnv} className="btn-secondary mt-4 text-sm">
+          <button onClick={loadEnv} className="btn-secondary text-sm">
+            <Icon name="refresh" />
             Tentar novamente
           </button>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           {/* ===== Config ===== */}
-          <div className="lg:col-span-1 space-y-4">
+          <div className="lg:col-span-1 space-y-6">
             {/* Paths */}
-            <div className="card">
-              {section('Caminhos detectados', '📂', 'Lidos do launcher-config.json do VODKA')}
+            <section className="card">
+              {section('Caminhos detectados', 'folder', 'Lidos do launcher-config.json do VODKA')}
               <div className="space-y-1.5 text-xs font-mono break-all">
                 <PathRow label="Jogo" value={env.gameDir} />
                 <PathRow label="Executável" value={env.gameExe} />
@@ -339,11 +337,11 @@ export const LaunchPanel: React.FC = () => {
                 <PathRow label="settings.ini" value={env.settingsIni} />
                 <PathRow label="shader-replace" value={env.shaderReplace} />
               </div>
-            </div>
+            </section>
 
             {/* Runtimes */}
-            <div className="card">
-              {section('Runtimes', '🧩', 'Detectados automaticamente ao lado do vodka.exe')}
+            <section className="card">
+              {section('Runtimes', 'runtimes', 'Detectados automaticamente ao lado do vodka.exe')}
               <div className="space-y-1.5 text-xs font-mono break-all">
                 <RuntimeRow name="DLSS" path={env.dlssPath} />
                 <RuntimeRow name="FSR" path={env.fsrPath} />
@@ -351,11 +349,11 @@ export const LaunchPanel: React.FC = () => {
                 <RuntimeRow name="Streamline" path={env.streamlineDir} />
                 <RuntimeRow name="MFG-Unlocker" path={env.mfgUnlocker} />
               </div>
-            </div>
+            </section>
 
             {/* Console & system */}
-            <div className="card">
-              {section('Console & Sistema', '🎛️', 'Opções de inicialização do runtime')}
+            <section className="card">
+              {section('Console & Sistema', 'settings', 'Opções de inicialização do runtime')}
               <div className="space-y-3">
                 {selectField('Console', consolePreset, CONSOLES, setConsolePreset)}
                 {selectField('Resolução', resolution, RESOLUTIONS, setResolution)}
@@ -364,15 +362,15 @@ export const LaunchPanel: React.FC = () => {
                 {numberField('Stream Budget (MB)', streamBudget, setStreamBudget, 'Padrão', 128)}
                 {numberField('Subrender Workers', subrenderWorkers, setSubrenderWorkers, 'Auto', 1)}
               </div>
-            </div>
+            </section>
           </div>
 
           {/* ===== Options + log ===== */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-6">
             {/* Switches */}
-            <div className="card">
-              {section('Recursos', '⚡', 'Controles avançados do launch')}
-              <div className="grid sm:grid-cols-2 gap-2">
+            <section className="card">
+              {section('Recursos', 'spark', 'Controles avançados do launch')}
+              <div className="grid sm:grid-cols-2 gap-x-6">
                 {toggleField('Pular filmes de introdução', skipIntro, setSkipIntro, 'Equivale a -skipToIIS')}
                 {toggleField('Ultimate Edition (DLC)', ultimateEdition, setUltimateEdition, 'LARP_OWNED=9PN4LLBR8RCH')}
                 {toggleField('Vice City Pack (DLC)', viceCityPack, setViceCityPack, 'LARP_OWNED=9PLVSSH8849X')}
@@ -385,60 +383,60 @@ export const LaunchPanel: React.FC = () => {
                 {toggleField('Overlay de Performance (F9)', perfOverlay, setPerfOverlay, 'LARP_PERF_OVERLAY')}
                 {toggleField('Ocultar banner de pipelines', hidePipelineBanner, setHidePipelineBanner, 'LARP_HIDE_PIPELINE_BANNER')}
               </div>
-            </div>
+            </section>
 
             {/* Actions */}
-            <div className="card">
+            <section className="card">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={launch}
                   disabled={busy || running}
-                  className={`btn-primary px-6 py-2.5 font-semibold ${
-                    busy || running ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                  className="btn-primary px-6 py-2.5 font-bold"
                 >
-                  {busy ? 'Iniciando…' : running ? 'Em execução…' : '🎮 Iniciar Jogo'}
+                  <Icon name="play" />
+                  {busy ? 'Iniciando…' : running ? 'Em execução…' : 'Iniciar Jogo'}
                 </button>
                 <button
                   onClick={stop}
                   disabled={busy || !running}
-                  className={`btn-secondary px-5 py-2.5 ${
-                    busy || !running ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                  className="btn-secondary px-5 py-2.5"
                 >
-                  ⏹ Parar
+                  <Icon name="stop" />
+                  Parar
                 </button>
                 <button onClick={clearLogs} className="btn-secondary px-4 py-2.5 text-sm">
                   Limpar log
                 </button>
-                <label className="flex items-center gap-2 text-xs text-vodka-muted ml-auto">
-                  <input
-                    type="checkbox"
-                    checked={autoScroll}
-                    onChange={(e) => setAutoScroll(e.target.checked)}
-                    className="w-3.5 h-3.5 accent-vodka-orange"
-                  />
-                  Auto-scroll
+                <label className="toggle-row border-b-0 ml-auto" style={{ minHeight: 0, padding: 0 }}>
+                  <span className="text-xs text-vodka-muted">Auto-scroll</span>
+                  <span className="switch" style={{ height: 24 }}>
+                    <input
+                      type="checkbox"
+                      checked={autoScroll}
+                      onChange={(e) => setAutoScroll(e.target.checked)}
+                    />
+                    <span className="switch-track" />
+                  </span>
                 </label>
               </div>
               {lastExit && (
                 <p className="text-sm mt-3 text-vodka-muted">
-                  <span className="text-vodka-orange font-medium">Info:</span> {lastExit}
+                  <span className="text-vodka-orange font-semibold">Info:</span> {lastExit}
                 </p>
               )}
-            </div>
+            </section>
 
             {/* Log */}
-            <div className="card">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <span aria-hidden>📜</span> Log do jogo (tempo real)
-                </h3>
+            <section className="card">
+              <div className="section-head mb-2">
+                <h2 className="section-title flex items-center gap-2">
+                  <Icon name="console" className="w-4 h-4 text-vodka-orange" /> Log do jogo (tempo real)
+                </h2>
                 <span className="text-xs text-vodka-muted font-mono">{time}</span>
               </div>
               <div
                 ref={logRef}
-                className="bg-black/60 border border-vodka-borders rounded-lg p-3 h-96 overflow-y-auto font-mono text-xs leading-relaxed"
+                className="console-surface p-3 h-96 overflow-y-auto text-xs leading-relaxed"
               >
                 {logs.length === 0 ? (
                   <div className="text-vodka-muted/60">
@@ -462,7 +460,7 @@ export const LaunchPanel: React.FC = () => {
                   ))
                 )}
               </div>
-            </div>
+            </section>
           </div>
         </div>
       )}

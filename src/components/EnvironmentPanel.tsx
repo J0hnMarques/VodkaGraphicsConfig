@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { EnvOverrides } from '@services/EnvOverrides';
+import { Icon } from '@components/Icon';
 
 interface EnvVarDef {
   name: string;
@@ -102,11 +103,11 @@ export const EnvironmentPanel: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabeçalho */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="page-head">
         <div>
-          <h2 className="text-2xl font-bold">Variáveis de Ambiente</h2>
-          <p className="text-vodka-muted mt-1">
-            Overrides LARP_* aplicados em cada lançamento feito por este app — vencem o settings.ini
+          <h1 className="page-title">Ambiente</h1>
+          <p className="page-meta">
+            Variáveis <code>LARP_*</code> aplicadas em cada lançamento feito por este app — vencem o settings.ini.
           </p>
         </div>
         <div className="flex gap-2">
@@ -117,6 +118,7 @@ export const EnvironmentPanel: React.FC = () => {
             }}
             className="btn-secondary text-sm"
           >
+            <Icon name="copy" />
             Copiar .bat
           </button>
           <button
@@ -126,128 +128,121 @@ export const EnvironmentPanel: React.FC = () => {
             }}
             className="btn-secondary text-sm"
           >
+            <Icon name="copy" />
             Copiar .ps1
           </button>
         </div>
-      </div>
+      </header>
 
       {message && (
-        <div className="card border-vodka-orange/30 bg-vodka-orange/5">
+        <div className="notice">
           <p className="text-sm text-vodka-text flex items-center gap-2">
-            <span aria-hidden>💡</span> {message}
+            <Icon name="info" className="w-4 h-4 flex-none text-vodka-orange" />
+            {message}
           </p>
         </div>
       )}
 
       {/* Resumo */}
-      <div className="card grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3 bg-vodka-darker/50 rounded-lg">
-          <div className="text-xs uppercase tracking-wide text-vodka-muted">Configuradas no app</div>
-          <div className="text-lg font-semibold text-vodka-orange">{activeCount} de {ENV_VARS.length}</div>
+      <section>
+        <div className="section-head mb-3">
+          <h2 className="section-title">Resumo</h2>
         </div>
-        <div className="p-3 bg-vodka-darker/50 rounded-lg">
-          <div className="text-xs uppercase tracking-wide text-vodka-muted">Detectadas no ambiente</div>
-          <div className="text-lg font-semibold">{Object.keys(appliedVars).length}</div>
-        </div>
-        <div className="p-3 bg-vodka-darker/50 rounded-lg">
-          <div className="text-xs uppercase tracking-wide text-vodka-muted">Status</div>
-          <div className="text-sm font-medium text-vodka-muted">
-            {activeCount > 0 ? 'Aplicadas no próximo lançamento' : 'Nenhuma variável definida'}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="tile">
+            <div className="field-label">Configuradas no app</div>
+            <div className="text-lg font-bold text-vodka-orange mt-1">{activeCount} de {ENV_VARS.length}</div>
+          </div>
+          <div className="tile">
+            <div className="field-label">Detectadas no ambiente</div>
+            <div className="text-lg font-bold mt-1">{Object.keys(appliedVars).length}</div>
+          </div>
+          <div className="tile">
+            <div className="field-label">Status</div>
+            <div className="text-sm font-semibold text-vodka-muted mt-1">
+              {activeCount > 0 ? 'Aplicadas no próximo lançamento' : 'Nenhuma variável definida'}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Lista de variáveis */}
-      <div className="card">
-        <h3 className="font-semibold mb-1 flex items-center gap-2">
-          <span aria-hidden>📋</span> Variáveis LARP_*
-        </h3>
-        <p className="text-xs text-vodka-muted mb-4">
+      <section className="card">
+        <div className="section-head mb-1">
+          <h2 className="section-title">Variáveis LARP_*</h2>
+          <span className="section-desc">{ENV_VARS.length} disponíveis</span>
+        </div>
+        <p className="text-xs text-vodka-muted mt-2 mb-4">
           Defina um valor para cada variável. Ela é passada ao <code>vodka.exe</code> em cada
           lançamento feito por este app; o script (.bat/.ps1) serve para iniciar o jogo por fora.
         </p>
 
-        <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+        <div className="max-h-[480px] overflow-y-auto pr-1">
           {ENV_VARS.map(env => {
             const isActive = env.name in envVars;
             const currentValue = envVars[env.name] ?? '';
             const isApplied = appliedVars[env.name] !== undefined;
             return (
-              <div
-                key={env.name}
-                className={`p-3 rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-green-500/10 border border-green-500/30'
-                    : 'bg-vodka-darker/50 hover:bg-vodka-card/50'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <div className="flex-1 min-w-[220px]">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="font-mono text-sm text-vodka-orange">{env.name}</span>
-                      {isActive && (
-                        <span className="px-1.5 py-0.5 text-[10px] bg-green-500/20 text-green-400 rounded">Ativa</span>
-                      )}
-                      {isApplied && (
-                        <span className="px-1.5 py-0.5 text-[10px] bg-blue-500/20 text-blue-400 rounded" title="Presente no ambiente atual">
-                          No ambiente
-                        </span>
-                      )}
-                      {env.requiresRestart && (
-                        <span className="px-1.5 py-0.5 text-[10px] bg-vodka-borders/60 text-vodka-muted rounded" title="Requer reiniciar o jogo para valer">
-                          Reinício
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-vodka-muted">{env.description}</p>
-                    <p className="text-[10px] font-mono text-vodka-muted/60 mt-1">Ex.: {env.example}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {isActive ? (
-                      <>
-                        <span className="font-mono text-sm text-green-400 px-3 py-1 bg-vodka-borders rounded">
-                          {currentValue}
-                        </span>
-                        <button
-                          onClick={() => setEnvVar(env.name, '')}
-                          className="text-sm px-2 py-1 rounded text-red-400 hover:bg-red-500/10"
-                        >
-                          Remover
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <input
-                          type="text"
-                          placeholder={env.example}
-                          onChange={e => setEnvVar(env.name, e.target.value)}
-                          className="input-field w-44 text-sm"
-                          aria-label={`Valor para ${env.name}`}
-                        />
-                        <button
-                          onClick={() => {
-                            const input = document.querySelector<HTMLInputElement>(`input[aria-label="Valor para ${env.name}"]`);
-                            if (input?.value.trim()) setEnvVar(env.name, input.value);
-                          }}
-                          className="btn-primary text-xs"
-                        >
-                          Definir
-                        </button>
-                      </>
+              <div key={env.name} className={`env-row ${isActive ? 'is-active' : ''}`}>
+                <div className="flex-1 min-w-[220px]">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <span className="font-mono text-sm text-vodka-orange">{env.name}</span>
+                    {isActive && (
+                      <span className="tag ok">Ativa</span>
+                    )}
+                    {isApplied && (
+                      <span className="tag info" title="Presente no ambiente atual">No ambiente</span>
+                    )}
+                    {env.requiresRestart && (
+                      <span className="tag" title="Requer reiniciar o jogo para valer">Reinício</span>
                     )}
                   </div>
+                  <p className="text-xs text-vodka-muted">{env.description}</p>
+                  <p className="text-[10px] font-mono text-vodka-muted/60 mt-1">Ex.: {env.example}</p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {isActive ? (
+                    <>
+                      <span className="mono-value">{currentValue}</span>
+                      <button
+                        onClick={() => setEnvVar(env.name, '')}
+                        className="btn-danger text-sm"
+                      >
+                        Remover
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        placeholder={env.example}
+                        onChange={e => setEnvVar(env.name, e.target.value)}
+                        className="input-field w-44 text-sm"
+                        aria-label={`Valor para ${env.name}`}
+                      />
+                      <button
+                        onClick={() => {
+                          const input = document.querySelector<HTMLInputElement>(`input[aria-label="Valor para ${env.name}"]`);
+                          if (input?.value.trim()) setEnvVar(env.name, input.value);
+                        }}
+                        className="btn-primary text-sm"
+                      >
+                        Definir
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Como funciona */}
-      <div className="card border-vodka-orange/30 bg-vodka-orange/5">
-        <h3 className="font-semibold mb-2 flex items-center gap-2 text-vodka-orange">
-          <span aria-hidden>ℹ️</span> Como funcionam
+      <div className="notice">
+        <h3 className="section-title flex items-center gap-2 text-vodka-text mb-2">
+          <Icon name="info" className="w-4 h-4 text-vodka-orange" /> Como funcionam
         </h3>
         <ul className="space-y-1.5 text-sm text-vodka-text list-disc list-inside">
           <li>Variáveis <strong>LARP_*</strong> têm prioridade sobre o valor correspondente no settings.ini.</li>
