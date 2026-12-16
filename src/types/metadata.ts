@@ -115,6 +115,10 @@ export const SETTINGS_META: SettingMeta[] = [
 
   { key: 'first_person', label: 'Primeira Pessoa', section: 'picture', category: 'interface', control: 'boolean',
     description: 'Força a câmera em primeira pessoa.', applyOnChange: true, consoleValue: 'off' },
+  { key: 'first_person_fov', label: 'Campo de Visão (1ª pessoa)', section: 'picture', category: 'interface', control: 'number',
+    description: 'Campo de visão usado quando a câmera está em primeira pessoa.', applyOnChange: true },
+  { key: 'scaling_mode', label: 'Modo de Escala', section: 'picture', category: 'viewport', control: 'select',
+    description: 'Como a imagem renderizada é escalada para a janela.', applyOnChange: false },
   { key: 'hud_scale', label: 'Escala do HUD', section: 'picture', category: 'interface', control: 'select',
     description: 'Escala dos elementos da interface.', applyOnChange: true, consoleValue: 'default' },
   { key: 'panel_scale', label: 'Escala do Painel', section: 'picture', category: 'interface', control: 'select',
@@ -228,7 +232,7 @@ export const SETTINGS_META: SettingMeta[] = [
     description: 'Distância de texturas apenas para prédios.', applyOnChange: true, consoleValue: 1 },
   { key: 'tex_lod_scale_objects', label: 'Distância de Texturas (Objetos)', section: 'untested', category: 'geometry', control: 'float',
     description: 'Distância de texturas para objetos soltos.', applyOnChange: true, consoleValue: 1 },
-  { key: 'tex_lod_scale_hd_models', label: 'Distância de Texturas (HD)', section: 'untested', category: 'geometry', control: 'float',
+  { key: 'tex_lod_scale_hd', label: 'Distância de Texturas (HD)', section: 'untested', category: 'geometry', control: 'float',
     description: 'Distância de texturas para modelos HD.', applyOnChange: true, consoleValue: 1 },
   { key: 'tex_lod_scale_orphan_hd', label: 'Distância de Texturas (HD Livre)', section: 'untested', category: 'geometry', control: 'float',
     description: 'Distância de texturas HD sem vínculo fixo.', applyOnChange: true, consoleValue: 1 },
@@ -244,8 +248,8 @@ export const SETTINGS_META: SettingMeta[] = [
     description: 'Distância de texturas para modelos distantes nível 4.', applyOnChange: true, consoleValue: 32 },
   { key: 'small_cull_threshold', label: 'Limiar de Objetos Pequenos', section: 'untested', category: 'geometry', control: 'number',
     description: 'Tamanho mínimo de objetos pequenos desenhados.', applyOnChange: true, consoleValue: 1 },
-  { key: 'decoration_texture_shift', label: 'Detalhes de Decoração', section: 'untested', category: 'geometry', control: 'number',
-    description: 'Resolução de detalhes decorativos.', applyOnChange: false, consoleValue: 0 },
+  { key: 'decoration_resolution_shift', label: 'Detalhes de Decoração', section: 'untested', category: 'geometry', control: 'number',
+    description: 'Resolução de detalhes decorativos (3 níveis abaixo economizam ~350 MB).', applyOnChange: false, consoleValue: 0 },
   { key: 'deepsurface_quality', label: 'Superfícies Deformáveis', section: 'untested', category: 'geometry', control: 'select',
     description: 'Areia e lama deformáveis. Ultra +370 MB.', applyOnChange: false, consoleValue: 'high' },
 
@@ -285,9 +289,9 @@ export const SETTINGS_META: SettingMeta[] = [
 
   { key: 'texture_quality', label: 'Qualidade de Texturas', section: 'untested', category: 'character', control: 'select',
     description: 'Resolução geral das texturas.', applyOnChange: true, consoleValue: 'ultra' },
-  { key: 'people_texture_limit', label: 'Texturas de Pessoas', section: 'untested', category: 'character', control: 'select',
+  { key: 'ped_max_texture_quality', label: 'Texturas de Pessoas', section: 'untested', category: 'character', control: 'select',
     description: 'Resolução de roupas e pele dos personagens.', applyOnChange: true, consoleValue: 'ultra' },
-  { key: 'people_props_texture_limit', label: 'Texturas de Acessórios', section: 'untested', category: 'character', control: 'select',
+  { key: 'ped_prop_max_texture_quality', label: 'Texturas de Acessórios', section: 'untested', category: 'character', control: 'select',
     description: 'Texturas de bonés, óculos e acessórios.', applyOnChange: true, consoleValue: 'ultra' },
   { key: 'weapon_max_texture_quality', label: 'Texturas de Armas', section: 'untested', category: 'weapons', control: 'select',
     description: 'Resolução das texturas de armas.', applyOnChange: true, consoleValue: 'medium' },
@@ -320,6 +324,8 @@ export const SETTINGS_META: SettingMeta[] = [
     description: 'Rate shading variável. Pode quebrar vidros.', applyOnChange: true, consoleValue: 'off' },
   { key: 'map_msaa', label: 'MSAA no Mapa', section: 'untested', category: 'misc', control: 'boolean',
     description: 'Multi-sample anti-aliasing no mapa.', applyOnChange: true, consoleValue: 'off' },
+  { key: 'graphics_quality_preset', label: 'Preset Gráfico do Jogo', section: 'untested', category: 'misc', control: 'select',
+    description: 'Preset global do menu do jogo (0 = mais baixo, 3 = mais alto).', applyOnChange: true },
 ];
 
 export const SETTINGS_META_MAP: Record<string, SettingMeta> = Object.fromEntries(

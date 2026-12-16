@@ -2,17 +2,16 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Sidebar } from '@components/Sidebar';
 import { OverviewPanel } from '@components/OverviewPanel';
 import { GraphicsPanel } from '@components/GraphicsPanel';
-import { AdvancedPanel } from '@components/AdvancedPanel';
+import { PerformancePanel } from '@components/PerformancePanel';
 import { EnvironmentPanel } from '@components/EnvironmentPanel';
 import { LaunchPanel } from '@components/LaunchPanel';
 import { ToolsPanel } from '@components/ToolsPanel';
-import { SettingsPanel } from '@components/SettingsPanel';
 import { SetupScreen } from '@components/SetupScreen';
 import { ConfigService } from '@services/ConfigService';
 import { SettingsService } from '@services/SettingsService';
 import type { VodkaConfig } from '@types/config';
 
-type PanelKey = 'overview' | 'launch' | 'graphics' | 'performance' | 'advanced' | 'environment' | 'tools' | 'settings';
+type PanelKey = 'overview' | 'launch' | 'graphics' | 'performance' | 'environment' | 'tools';
 
 const App: React.FC = () => {
   const [activePanel, setActivePanel] = useState<PanelKey>('overview');
@@ -206,14 +205,7 @@ const App: React.FC = () => {
                   />
                 )}
                 {activePanel === 'performance' && (
-                  <AdvancedPanel
-                    config={config}
-                    onPictureChange={updatePictureConfig}
-                    onUntestedChange={updateUntestedConfig}
-                  />
-                )}
-                {activePanel === 'advanced' && (
-                  <AdvancedPanel
+                  <PerformancePanel
                     config={config}
                     onPictureChange={updatePictureConfig}
                     onUntestedChange={updateUntestedConfig}
@@ -231,9 +223,6 @@ const App: React.FC = () => {
                       if (path) await loadConfig(path);
                     }}
                   />
-                )}
-                {activePanel === 'settings' && (
-                  <SettingsPanel />
                 )}
               </div>
             </>

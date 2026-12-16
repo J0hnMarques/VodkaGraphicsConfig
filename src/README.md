@@ -47,10 +47,9 @@ Aliases disponíveis:
 | Visão Geral | `OverviewPanel.tsx` | `SettingsService` | `types/config.ts` |
 | Iniciar Jogo | `LaunchPanel.tsx` | `LaunchService` | (types do `LaunchService`) |
 | Gráficos | `GraphicsPanel.tsx` | `ConfigService` + `configUtils` | `types/config.ts`, `types/metadata.ts` |
-| Desempenho/Avançado | `AdvancedPanel.tsx` | `ConfigService` + `configUtils` | `types/config.ts`, `types/metadata.ts` |
-| Ambiente | `EnvironmentPanel.tsx` | — (localStorage) | — |
+| Desempenho | `PerformancePanel.tsx` | `SettingsService` + `HardwareMonitor` | `types/config.ts`, `types/metadata.ts`, `types/settings.ts`, `constants/analise.ts` |
+| Ambiente | `EnvironmentPanel.tsx` | `EnvOverrides` | - |
 | Ferramentas | `ToolsPanel.tsx` | `ConfigService` | `types/config.ts` |
-| Configurações | `SettingsPanel.tsx` | `SettingsService` + `HardwareMonitor` | `types/settings.ts` |
 
 ## Backend (Rust)
 

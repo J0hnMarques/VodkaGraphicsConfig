@@ -11,10 +11,8 @@ const panels = [
   { key: 'launch', label: 'Iniciar Jogo', icon: '🎮' },
   { key: 'graphics', label: 'Gráficos', icon: '🎨' },
   { key: 'performance', label: 'Desempenho', icon: '⚡' },
-  { key: 'advanced', label: 'Avançado', icon: '🔧' },
   { key: 'environment', label: 'Ambiente', icon: '🌐' },
   { key: 'tools', label: 'Ferramentas', icon: '🛠️' },
-  { key: 'settings', label: 'Configurações', icon: '⚙️' },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({

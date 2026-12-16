@@ -86,7 +86,8 @@ caminhos relativos — assim cada módulo é independente e móvel:
 - **Iniciar Jogo** — auto-detecta o ambiente VODKA, monta o comando
   `vodka.exe run`, lança, mostra logs em tempo real e status do processo.
 - **Gráficos** — edita `settings.ini` (`[picture]` / `[untested]`, 69+ settings).
-- **Desempenho / Avançado** — presets Quality/Normal/Performance.
-- **Ambiente** — variáveis `LARP_*` para forçar valores no runtime.
+- **Desempenho** — presets Quality/Normal/Performance, tabela completa da
+  análise (69 settings com Δ ms/VRAM e veredito), benchmarks, armadilhas,
+  monitor de hardware e preferências do app.
+- **Ambiente** — variáveis `LARP_*` enviadas em cada lançamento (vencem o `settings.ini`).
 - **Ferramentas** — backups, export/import, comparação, diagnóstico.
-- **Configurações** — preferências do app + monitor de hardware.

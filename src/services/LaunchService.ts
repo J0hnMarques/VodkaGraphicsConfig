@@ -72,6 +72,8 @@ export interface LaunchRequest {
   perfOverlay?: boolean;
   hidePipelineBanner?: boolean;
   gameLanguage?: string;
+  /** Overrides LARP_* da aba Ambiente (vencem o settings.ini). */
+  extraEnv?: Record<string, string>;
 }
 
 export interface GameStatus {

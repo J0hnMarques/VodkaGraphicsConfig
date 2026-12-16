@@ -4,33 +4,14 @@ import { SettingsService } from '@services/SettingsService';
 import { LaunchService, type VodkaEnvironment } from '@services/LaunchService';
 import { getValue, isChanged, getConsoleValue } from '@services/configUtils';
 import { SETTINGS_META, displayValue, getMeta } from '@types/metadata';
+import { ANALISE_PRESETS } from '@constants/analise';
 
 interface OverviewPanelProps {
   config: VodkaConfig | null;
 }
 
-/** Valores de referência dos três presets (Quality/Normal/Performance). */
-const PRESET_KEYS: Record<string, string | number> = {
-  lod_scale: 1.5,
-  directional_shadow_quality: 'ultra',
-  local_shadow_quality: 'high',
-  shadow_soft_shadows: 'ultra',
-  global_illumination_quality: 'high',
-  volumetrics_lighting_quality: 'low',
-  reflection_quality: 'ultra',
-  water_quality: 'ultra',
-  water_reflection_res_x: 1024,
-  water_reflection_res_y: 512,
-  water_tessellation_quality: 'high',
-  texture_streaming_quality: 'high',
-  max_tex_upgrades_per_frame: 20,
-  tex_lod_scale_global: 1.5,
-  tex_lod_scale_buildings: 1.5,
-  tex_lod_scale_hd_models: 1.5,
-  decal_quality: 'ultra',
-  subsurface_scatter_quality: 'ultra',
-  pom_quality: 'ultra',
-};
+/** Valores de referência do preset Quality (fonte única: analise.txt). */
+const PRESET_KEYS: Record<string, string | number> = ANALISE_PRESETS.quality.settings;
 
 export const OverviewPanel: React.FC<OverviewPanelProps> = ({ config }) => {
   const [gameRunning, setGameRunning] = useState(false);

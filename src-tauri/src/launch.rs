@@ -150,6 +150,21 @@ pub struct VodkaEnvironment {
     pub async_compute: bool,
     pub use_mfg_unlocker: bool,
     pub overlay_theme: String,
+    // Opções do launcher oficial que também viram variável de ambiente
+    pub weather_fix: bool,
+    pub rain_fix: bool,
+    pub gpu_crash_diagnostics: bool,
+    pub disable_native_mods: bool,
+    pub dlss_int8: String,
+    pub dlss_int8_dir: Option<String>,
+    pub mip_bias: Option<f32>,
+    pub kept_mips_mb: Option<u64>,
+    pub dstorage_cache_gb: Option<u64>,
+    pub ds_input: String,
+    pub ds_triggers: bool,
+    pub ds_haptics: bool,
+    pub ds_trigger_strength: String,
+    pub ds_lightbar: String,
 }
 
 /// Candidate locations for the launcher's own configuration file.
@@ -283,6 +298,9 @@ pub fn detect_environment() -> VodkaEnvironment {
         if let Some(dir) = resolve_runtime_dir(root, gd, "streamline", "sl.interposer.dll") {
             env.streamline_dir = Some(dir.display().to_string());
         }
+        if let Some(dir) = resolve_runtime_dir(root, gd, "dlss-int8", "dlssg_sm86.dll") {
+            env.dlss_int8_dir = Some(dir.display().to_string());
+        }
         let use_mfg = launch.use_mfg_unlocker.unwrap_or(true);
         let has_streamline = env.streamline_dir.is_some();
         if use_mfg && has_streamline {
@@ -323,6 +341,26 @@ pub fn detect_environment() -> VodkaEnvironment {
     env.async_compute = launch.async_compute.unwrap_or(true);
     env.overlay_theme = theme.preset.unwrap_or_else(|| "ember".to_string());
 
+    // Opções que o launcher oficial aplica como LARP_* e que faltavam aqui.
+    env.weather_fix = launch.weather_fix.unwrap_or(false);
+    env.rain_fix = launch.rain_fix.unwrap_or(false);
+    env.gpu_crash_diagnostics = launch.gpu_crash_diagnostics.unwrap_or(false);
+    env.disable_native_mods = launch.disable_native_mods.unwrap_or(false);
+    env.dlss_int8 = launch
+        .dlss_int8
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "off".to_string());
+    env.mip_bias = launch.mip_bias;
+    env.kept_mips_mb = launch.kept_mips_mb;
+    env.dstorage_cache_gb = launch.dstorage_cache_gb;
+    env.ds_input = launch.ds_input.unwrap_or_else(|| "auto".to_string());
+    env.ds_triggers = launch.ds_triggers.unwrap_or(false);
+    env.ds_haptics = launch.ds_haptics.unwrap_or(false);
+    env.ds_trigger_strength = launch
+        .ds_trigger_strength
+        .unwrap_or_else(|| "off".to_string());
+    env.ds_lightbar = launch.ds_lightbar.unwrap_or_else(|| "off".to_string());
+
     env
 }
 
@@ -358,6 +396,21 @@ pub struct LaunchRequest {
     pub perf_overlay: Option<bool>,
     pub hide_pipeline_banner: Option<bool>,
     pub game_language: Option<String>,
+    pub weather_fix: Option<bool>,
+    pub rain_fix: Option<bool>,
+    pub gpu_crash_diagnostics: Option<bool>,
+    pub disable_native_mods: Option<bool>,
+    pub dlss_int8: Option<String>,
+    pub mip_bias: Option<f32>,
+    pub kept_mips_mb: Option<u64>,
+    pub dstorage_cache_gb: Option<u64>,
+    pub ds_input: Option<String>,
+    pub ds_triggers: Option<bool>,
+    pub ds_haptics: Option<bool>,
+    pub ds_trigger_strength: Option<String>,
+    pub ds_lightbar: Option<String>,
+    /// Overrides LARP_* vindos da aba Ambiente (vencem o settings.ini).
+    pub extra_env: Option<HashMap<String, String>>,
 }
 
 /// The LARP_* environment keys the launcher manages: cleared before each
@@ -394,6 +447,14 @@ const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_MIP_BIAS",
     "LARP_KEPT_MIPS_MB",
     "LARP_DSTORAGE_CACHE_GB",
+    "LARP_MODS_DIR",
+    "LARP_NO_MODS",
+    "LARP_WEATHER_FIX",
+    "LARP_RAIN_FIX",
+    "LARP_DLSS_INT8",
+    "LARP_DLSS_INT8_DIR",
+    "LARP_DUALSENSE",
+    "LARP_DS_SDL",
 ];
 
 fn clear_managed_larp_env(child: &mut Command) {
@@ -476,6 +537,45 @@ fn merge(env: &VodkaEnvironment, req: &LaunchRequest) -> VodkaEnvironment {
     if req.game_language.is_some() {
         merged.game_language = req.game_language.clone();
     }
+    if let Some(v) = req.weather_fix {
+        merged.weather_fix = v;
+    }
+    if let Some(v) = req.rain_fix {
+        merged.rain_fix = v;
+    }
+    if let Some(v) = req.gpu_crash_diagnostics {
+        merged.gpu_crash_diagnostics = v;
+    }
+    if let Some(v) = req.disable_native_mods {
+        merged.disable_native_mods = v;
+    }
+    if let Some(v) = req.dlss_int8.clone() {
+        merged.dlss_int8 = v;
+    }
+    if let Some(v) = req.mip_bias {
+        merged.mip_bias = Some(v);
+    }
+    if let Some(v) = req.kept_mips_mb {
+        merged.kept_mips_mb = Some(v);
+    }
+    if let Some(v) = req.dstorage_cache_gb {
+        merged.dstorage_cache_gb = Some(v);
+    }
+    if let Some(v) = req.ds_input.clone() {
+        merged.ds_input = v;
+    }
+    if let Some(v) = req.ds_triggers {
+        merged.ds_triggers = v;
+    }
+    if let Some(v) = req.ds_haptics {
+        merged.ds_haptics = v;
+    }
+    if let Some(v) = req.ds_trigger_strength.clone() {
+        merged.ds_trigger_strength = v;
+    }
+    if let Some(v) = req.ds_lightbar.clone() {
+        merged.ds_lightbar = v;
+    }
     merged
 }
 
@@ -523,7 +623,7 @@ fn forward_lines(stream: impl BufRead + Send + 'static, source: &'static str, ap
 }
 
 /// Builds the final command from a detected environment.
-fn build_command(env: &VodkaEnvironment) -> Result<Command, String> {
+fn build_command(env: &VodkaEnvironment, extra_env: Option<&HashMap<String, String>>) -> Result<Command, String> {
     let game_dir = env.game_dir.as_ref().ok_or("Pasta do jogo não definida (gameDir)")?;
     let vodka_exe = env.vodka_exe.as_ref().ok_or("vodka.exe não encontrado (larpExe)")?;
     let game_exe = Path::new(game_dir).join(GAME_EXE);
@@ -567,6 +667,13 @@ fn build_command(env: &VodkaEnvironment) -> Result<Command, String> {
     set_env_opt(&mut child, "LARP_MNK_BINDINGS", env.bindings.clone());
     set_env(&mut child, "LARP_OVERLAY_THEME", &env.overlay_theme);
 
+    // Mods: pasta extra de mods ou desligamento do mod loader nativo.
+    if env.disable_native_mods {
+        set_env(&mut child, "LARP_NO_MODS", "1");
+    } else {
+        set_env_opt(&mut child, "LARP_MODS_DIR", env.mods_dir.clone());
+    }
+
     // Runtimes
     set_env_opt(&mut child, "LARP_DLSS_PATH", env.dlss_path.clone());
     set_env_opt(&mut child, "LARP_FSR_PATH", env.fsr_path.clone());
@@ -576,6 +683,10 @@ fn build_command(env: &VodkaEnvironment) -> Result<Command, String> {
         set_env_opt(&mut child, "LARP_MFG_UNLOCKER", env.mfg_unlocker.clone());
     } else {
         child.env_remove("LARP_MFG_UNLOCKER");
+    }
+    if env.dlss_int8 != "off" && !env.dlss_int8.is_empty() {
+        set_env(&mut child, "LARP_DLSS_INT8", &env.dlss_int8);
+        set_env_opt(&mut child, "LARP_DLSS_INT8_DIR", env.dlss_int8_dir.clone());
     }
 
     // Launch options
@@ -588,6 +699,15 @@ fn build_command(env: &VodkaEnvironment) -> Result<Command, String> {
     set_env(&mut child, "LARP_LAZY_PIPELINES", if env.lazy_pipelines { "1" } else { "0" });
     set_env(&mut child, "LARP_PERF_OVERLAY", if env.perf_overlay { "1" } else { "0" });
     set_env_opt(&mut child, "LARP_DLSS_PRESET", env.dlss_preset.clone());
+    if let Some(bias) = env.mip_bias {
+        set_env(&mut child, "LARP_MIP_BIAS", &bias.to_string());
+    }
+    if let Some(mb) = env.kept_mips_mb {
+        set_env(&mut child, "LARP_KEPT_MIPS_MB", &mb.to_string());
+    }
+    if let Some(gb) = env.dstorage_cache_gb {
+        set_env(&mut child, "LARP_DSTORAGE_CACHE_GB", &gb.to_string());
+    }
 
     // Owned DLCs
     let mut owned: Vec<String> = Vec::new();
@@ -607,16 +727,59 @@ fn build_command(env: &VodkaEnvironment) -> Result<Command, String> {
         set_env(&mut child, "LARP_HIDE_PIPELINE_BANNER", "1");
     }
     set_env_opt(&mut child, "LARP_GAME_LANGUAGE", env.game_language.clone());
+    if env.weather_fix {
+        set_env(&mut child, "LARP_WEATHER_FIX", "1");
+    }
+    if env.rain_fix {
+        set_env(&mut child, "LARP_RAIN_FIX", "1");
+    }
+    if env.gpu_crash_diagnostics {
+        set_env(&mut child, "LARP_D3D12_DRED", "1");
+    }
 
-    // DualSense defaults (off unless configured)
-    set_env(&mut child, "LARP_DS_TRIGGERS", "0");
-    set_env(&mut child, "LARP_DS_HAPTICS", "0");
-    set_env(&mut child, "LARP_DS_TRIGGER_STRENGTH", "off");
-    set_env(&mut child, "LARP_DS_LIGHTBAR", "off");
+    // DualSense: o runtime trata a ausência das variáveis como "automático".
+    match env.ds_input.as_str() {
+        "native" => {
+            set_env(&mut child, "LARP_DUALSENSE", "native");
+            set_env(&mut child, "LARP_DS_SDL", "0");
+        }
+        "sdl" => {
+            set_env(&mut child, "LARP_DUALSENSE", "auto");
+            set_env(&mut child, "LARP_DS_SDL", "1");
+        }
+        _ => {}
+    }
+    if !env.ds_triggers {
+        set_env(&mut child, "LARP_DS_TRIGGERS", "0");
+    }
+    if !env.ds_haptics {
+        set_env(&mut child, "LARP_DS_HAPTICS", "0");
+    }
+    if matches!(env.ds_trigger_strength.as_str(), "strong" | "medium" | "weak" | "off") {
+        set_env(&mut child, "LARP_DS_TRIGGER_STRENGTH", &env.ds_trigger_strength);
+    }
+    if env.ds_lightbar != "dynamic" && !env.ds_lightbar.is_empty() {
+        set_env(&mut child, "LARP_DS_LIGHTBAR", &env.ds_lightbar);
+    }
+
+    // Overrides do usuário (aba Ambiente): entram por último, então vencem o
+    // settings.ini e os valores herdados do launcher, igual ao runtime oficial.
+    if let Some(overrides) = extra_env {
+        for (key, value) in overrides {
+            let key = key.trim();
+            if !key.to_ascii_uppercase().starts_with("LARP_") && !key.eq_ignore_ascii_case("NO_COLOR") {
+                continue;
+            }
+            if value.trim().is_empty() {
+                child.env_remove(key);
+            } else {
+                child.env(key, value.trim());
+            }
+        }
+    }
 
     // Arguments
-    child.arg("run");
-    child.arg(&game_exe);
+    child.arg("run");    child.arg(&game_exe);
     child.arg("--execute");
     child.arg("--console").arg(&env.console);
     if let Some(budget) = env.card_budget {
@@ -647,7 +810,7 @@ pub fn launch(state: &std::sync::Arc<GameState>, app: &AppHandle, req: &LaunchRe
 
     let detected = detect_environment();
     let env = merge(&detected, req);
-    let mut child = build_command(&env)?;
+    let mut child = build_command(&env, req.extra_env.as_ref())?;
 
     // Print the command to the log for transparency.
     let cmd_preview = format!(

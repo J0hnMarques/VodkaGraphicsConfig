@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { EnvOverrides } from '@services/EnvOverrides';
 
 interface EnvVarDef {
   name: string;
@@ -27,18 +28,16 @@ const ENV_VARS: EnvVarDef[] = [
   { name: 'LARP_HDR', description: 'Força HDR10.', type: 'string', example: 'on', requiresRestart: true },
   { name: 'LARP_FIRST_PERSON', description: 'Força primeira pessoa.', type: 'string', example: 'on', requiresRestart: false },
   { name: 'LARP_PANEL_SCALE', description: 'Força escala do overlay de desempenho.', type: 'string', example: '100%', requiresRestart: false },
+  { name: 'LARP_HDR_PAPER_WHITE', description: 'Força o branco de referência do HDR (nits).', type: 'string', example: '250', requiresRestart: true },
+  { name: 'LARP_FRAME_WARP_MAX_DEG', description: 'Limite de rotação para o frame warp (graus).', type: 'float', example: '30', requiresRestart: false },
+  { name: 'LARP_VIGNETTE', description: 'Força a vinheta de tela.', type: 'string', example: 'off', requiresRestart: false },
+  { name: 'LARP_AIM_VIGNETTE', description: 'Força a vinheta ao mirar.', type: 'string', example: 'off', requiresRestart: false },
+  { name: 'LARP_DARK_EDGES', description: 'Força o escurecimento das bordas.', type: 'string', example: 'off', requiresRestart: false },
+  { name: 'LARP_DEPTH_OF_FIELD', description: 'Força a profundidade de campo.', type: 'string', example: 'off', requiresRestart: false },
+  { name: 'LARP_HEAT_HAZE', description: 'Força a distorção de calor.', type: 'string', example: 'off', requiresRestart: false },
 ];
 
-const STORAGE_KEY = 'vodka-larp-env-vars';
-
-const loadStored = (): Record<string, string> => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-};
+const loadStored = (): Record<string, string> => EnvOverrides.get();
 
 const writeClipboard = async (text: string): Promise<boolean> => {
   try {
@@ -55,9 +54,7 @@ export const EnvironmentPanel: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(envVars));
-    } catch { /* ignore */ }
+    EnvOverrides.save(envVars);
   }, [envVars]);
 
   const setEnvVar = (name: string, value: string) => {
@@ -85,7 +82,7 @@ export const EnvironmentPanel: React.FC = () => {
     }
     setAppliedVars(detected);
     if (Object.keys(detected).length === 0) {
-      setMessage('Nenhuma variável LARP_* detectada no ambiente atual. As definições abaixo serão aplicadas via script antes de iniciar o jogo.');
+      setMessage('Nenhuma variável LARP_* detectada no ambiente atual. As definições abaixo são aplicadas automaticamente ao iniciar o jogo por este app.');
     }
   };
 
@@ -109,7 +106,7 @@ export const EnvironmentPanel: React.FC = () => {
         <div>
           <h2 className="text-2xl font-bold">Variáveis de Ambiente</h2>
           <p className="text-vodka-muted mt-1">
-            Overrides LARP_* com prioridade sobre o settings.ini
+            Overrides LARP_* aplicados em cada lançamento feito por este app — vencem o settings.ini
           </p>
         </div>
         <div className="flex gap-2">
@@ -155,7 +152,7 @@ export const EnvironmentPanel: React.FC = () => {
         <div className="p-3 bg-vodka-darker/50 rounded-lg">
           <div className="text-xs uppercase tracking-wide text-vodka-muted">Status</div>
           <div className="text-sm font-medium text-vodka-muted">
-            {activeCount > 0 ? 'Pronto para gerar script de inicialização' : 'Nenhuma variável definida'}
+            {activeCount > 0 ? 'Aplicadas no próximo lançamento' : 'Nenhuma variável definida'}
           </div>
         </div>
       </div>
@@ -166,8 +163,8 @@ export const EnvironmentPanel: React.FC = () => {
           <span aria-hidden>📋</span> Variáveis LARP_*
         </h3>
         <p className="text-xs text-vodka-muted mb-4">
-          Defina um valor para cada variável. O valor configurado só tem efeito quando o script é
-          executado <strong className="text-vodka-text">antes</strong> de iniciar o jogo.
+          Defina um valor para cada variável. Ela é passada ao <code>vodka.exe</code> em cada
+          lançamento feito por este app; o script (.bat/.ps1) serve para iniciar o jogo por fora.
         </p>
 
         <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
@@ -255,12 +252,13 @@ export const EnvironmentPanel: React.FC = () => {
         <ul className="space-y-1.5 text-sm text-vodka-text list-disc list-inside">
           <li>Variáveis <strong>LARP_*</strong> têm prioridade sobre o valor correspondente no settings.ini.</li>
           <li>Use para overrides temporários sem alterar o arquivo.</li>
-          <li>Copie o script (.bat ou .ps1) e execute <strong>antes</strong> de abrir o jogo.</li>
-          <li>Nem todas as variáveis podem existir na sua versão do VODKA.</li>
+          <li>Elas entram por último na linha de comando do jogo, em todo lançamento feito aqui.</li>
+          <li>O script (.bat/.ps1) é só para quando você inicia o <code>vodka.exe</code> por fora.</li>
         </ul>
         <p className="text-xs text-vodka-muted mt-3">
-          As definições são salvas neste aplicativo (localStorage). A detecção do ambiente real depende
-          do processo em execução e pode não refletir todas as variáveis.
+          As definições são salvas neste aplicativo (localStorage) e enviadas ao backend a cada
+          lançamento. Variáveis que o launcher controla (resolução, VSync, caminhos) são substituídas
+          pelo seu valor, igual ao runtime oficial.
         </p>
       </div>
     </div>

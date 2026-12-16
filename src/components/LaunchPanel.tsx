@@ -6,6 +6,7 @@ import {
   type GameLogLine,
   type GameStatusEvent,
 } from '@services/LaunchService';
+import { EnvOverrides } from '@services/EnvOverrides';
 
 const CONSOLES = ['series-s', 'series-x'];
 const RESOLUTIONS = [
@@ -174,6 +175,7 @@ export const LaunchPanel: React.FC = () => {
         lazyPipelines,
         perfOverlay,
         hidePipelineBanner,
+        extraEnv: EnvOverrides.get(),
       };
       const pid = await LaunchService.launchGame(req);
       setCurrentPid(pid);

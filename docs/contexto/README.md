@@ -69,3 +69,4 @@ Aí `vodka-main` continua limpo e atualizável, e você mexe em `vodka-dev`.
 | `01-runtime-larp-vodka.md` | Runtime / LARP / VODKA |
 | `02-launcher-vodka-win64.md` | Launcher / binários |
 | `03-vodka-graphics-control.md` | Seu app |
+| `04-variaveis-larp.md` | Auditoria das variáveis `LARP_*` (runtime × launcher × app) |

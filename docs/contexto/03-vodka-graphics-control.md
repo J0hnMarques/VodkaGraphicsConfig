@@ -14,32 +14,35 @@ GUI que substitui/complementa o `vodka-launcher.exe`:
 1. **Gráficos** — edita `settings.ini` do jogo (`[picture]` / `[untested]`, 69+ settings).
 2. **Iniciar Jogo** — auto-detecta o ambiente, monta `vodka.exe run ...` com
    todas as `LARP_*` e lança, com logs em tempo real e stop/status.
-3. **Desempenho/Avançado** — presets Quality / Normal / Performance.
-4. **Ambiente** — edita variáveis `LARP_*`.
+3. **Desempenho** — presets Quality / Normal (XSX) / Performance, análise
+   completa dos 69 settings (Δ ms/VRAM/veredito), benchmarks, armadilhas,
+   monitor de hardware e preferências do app (absorveu o antigo "Avançado" +
+   "Configurações").
+4. **Ambiente** — edita variáveis `LARP_*` (aplicadas em cada lançamento).
 5. **Ferramentas** — backups, export/import, comparação, diagnóstico.
-6. **Configurações** — preferências + monitor de hardware.
 
 ## Estrutura (modular — cada pasta é independente)
 
 ```
 src/
 ├── components/   → UI, 1 painel = 1 feature
-│   ├── LaunchPanel.tsx      🎮 Iniciar Jogo
-│   ├── GraphicsPanel.tsx    🎨 Gráficos
-│   ├── AdvancedPanel.tsx    🔧 Desempenho/Avançado
-│   ├── OverviewPanel.tsx    📊 Visão Geral
-│   ├── EnvironmentPanel.tsx 🌐 Ambiente
-│   ├── ToolsPanel.tsx       🛠️ Ferramentas
-│   ├── SettingsPanel.tsx    ⚙️ Configurações
+│   ├── LaunchPanel.tsx       🎮 Iniciar Jogo
+│   ├── GraphicsPanel.tsx     🎨 Gráficos
+│   ├── PerformancePanel.tsx  ⚡ Desempenho
+│   ├── OverviewPanel.tsx     📊 Visão Geral
+│   ├── EnvironmentPanel.tsx  🌐 Ambiente
+│   ├── ToolsPanel.tsx        🛠️ Ferramentas
 │   ├── Sidebar.tsx · SetupScreen.tsx
 ├── services/     → ponte com o backend Tauri (invoke + eventos)
-│   ├── LaunchService.ts     lançamento + logs
-│   ├── ConfigService.ts     settings.ini + backups
-│   ├── SettingsService.ts   preferências
-│   ├── HardwareMonitor.ts   CPU/RAM
+│   ├── LaunchService.ts      lançamento + logs
+│   ├── ConfigService.ts      settings.ini + backups
+│   ├── SettingsService.ts    preferências
+│   ├── EnvOverrides.ts       overrides LARP_* da aba Ambiente
+│   ├── HardwareMonitor.ts    CPU/RAM
 │   └── configUtils.ts
 ├── types/        → config.ts · metadata.ts · settings.ts
-├── hooks/ utils/ constants/  → (vazios, prontos)
+├── constants/    → analise.ts (dados gerados de analise.txt)
+├── hooks/ utils/ → prontos
 └── App.tsx       → roteamento de painéis
 
 src-tauri/
